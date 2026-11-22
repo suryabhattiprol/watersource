@@ -1,0 +1,7 @@
+.venv/
+.vercel/
+.cache/
+__pycache__/
+*.log
+.DS_Store
+.auton/

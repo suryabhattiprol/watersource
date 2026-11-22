@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WellWise: water point status and repair priority</title>
+<meta name="description" content="WellWise: an open map of drinking water points. Explore surveyed rural water points and mapped city water points on every continent, filter by location, see who is affected, and rank which broken points to repair first. Built for UN SDG 6.1.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="theme-color" content="#0b4a47">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous">
+<style>
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --panel-2:#f7f9fa; --ink:#13212b; --muted:#5d6b75; --faint:#8a97a1; --line:#dfe4e8;
+  --brand:#0b4a47; --brand-2:#0f9d8a; --brand-ink:#ffffff; --focus:#3cc7b3;
+  --ok:#009e73; --bad:#d55e00; --warn:#7b52ab; --unk:#8a97a1;
+  --shadow:0 1px 2px rgba(19,33,43,.06),0 8px 24px rgba(19,33,43,.08);
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c1318; --panel:#121c23; --panel-2:#16222a; --ink:#e3eaef; --muted:#9aa9b3; --faint:#6d7c86; --line:#24333d;
+    --brand:#5fd6c4; --brand-2:#8fe3d4; --brand-ink:#03211f;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13.5px/1.45 "IBM Plex Sans",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;color:inherit}
+.mono{font-family:var(--mono);font-feature-settings:"tnum"}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* header */
+header{display:flex;align-items:center;gap:14px;padding:0 16px;height:58px;background:var(--panel);border-bottom:1px solid var(--line);z-index:1001;flex:none}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:32px;height:32px;flex:none;border-radius:8px}
+.wordmark{font-size:18px;letter-spacing:-.02em;line-height:1.05;font-weight:700}
+.wordmark span{color:var(--brand-2);font-weight:600}
+.demo-badge{display:inline-block;font-size:10px;line-height:1;font-weight:600;letter-spacing:.02em;text-transform:none;color:#7a4a00;background:#fff1d6;border:1px solid #f0c77a;border-radius:999px;padding:3px 7px;vertical-align:middle;white-space:nowrap}
+@media (prefers-color-scheme: dark){.demo-badge{color:#ffd88a;background:#3a2c10;border-color:#6b5320}}
+.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:400;letter-spacing:0}
+.brand small.sdg{color:#7fc4e8;white-space:nowrap}
+.show-sm{display:none}
+@media (max-width:1240px){ .brand small.sdg .hide-sm{display:none} .brand small.sdg .show-sm{display:inline} }
+.src{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:7px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--brand-2)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.primary.active{box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 45%,transparent)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink)}
+.btn.sm{padding:5px 9px;font-size:12.5px}
+
+main{flex:1;display:flex;min-height:0}
+aside{width:340px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto}
+.sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:none}
+.sec h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600;display:flex;align-items:center;gap:8px}
+.sec h2 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.sel{font-size:12px;color:var(--muted);margin-top:8px}
+.sel b{color:var(--ink);font-weight:600}
+.grid3{display:grid;grid-template-columns:1fr;gap:7px}
+label.fl{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:6px 9px;width:100%;min-width:0}
+select:disabled{opacity:.5}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chips.three{grid-template-columns:1fr 1fr 1fr}
+.chip{border:1px solid var(--line);background:var(--panel-2);padding:6px 9px;border-radius:7px;font-size:12.5px;display:flex;align-items:center;gap:7px;text-align:left;min-width:0}
+.chip .n{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.chip[aria-pressed="false"]{opacity:.4}
+.chips.three .chip{flex-direction:column;align-items:flex-start;gap:1px;font-size:12px}
+.chips.three .chip .n{margin-left:0}
+.sw{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block;box-shadow:0 0 0 1.5px rgba(255,255,255,.8) inset}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.kpi .v{font-family:var(--mono);font-size:19px;font-weight:500;letter-spacing:-.02em}
+.kpi .l{font-size:11.5px;color:var(--muted)}
+.kpi .ci{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.stack{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--line);margin-top:10px}
+.stack span{display:block;height:100%}
+.foot{font-size:11.5px;color:var(--muted);line-height:1.55}
+.foot a{color:var(--brand-2)}
+
+/* tabs */
+.content{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.tabs{display:flex;gap:2px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;flex:none;scrollbar-width:none}
+.tab{border:none;background:none;padding:12px 12px 10px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brand-2)}
+.tab svg{width:15px;height:15px;opacity:.8}
+.view{flex:1;min-height:0;display:none}
+.view.on{display:flex}
+.page{overflow-y:auto;padding:20px 24px;flex-direction:column;gap:16px}
+.page h1{font-size:18px;margin:0;letter-spacing:-.01em}
+.page .lede{color:var(--muted);margin:2px 0 0;max-width:760px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card h3{margin:0 0 2px;font-size:13.5px}
+.card .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+
+/* charts */
+.chart{display:flex;flex-direction:column;gap:5px}
+.crow{display:grid;grid-template-columns:130px 1fr 74px;gap:8px;align-items:center;font-size:12px;border-radius:5px;padding:2px 4px;margin:0 -4px;background:none;border:none;text-align:left;width:calc(100% + 8px)}
+button.crow:hover{background:var(--panel-2)}
+.crow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .trk{height:10px;background:var(--line);border-radius:2px;overflow:hidden;display:flex}
+.crow .trk span{display:block;height:100%}
+.crow .val{font-family:var(--mono);font-size:11px;text-align:right;color:var(--muted)}
+.axis{display:grid;grid-template-columns:130px 1fr 74px;gap:8px;font-family:var(--mono);font-size:10px;color:var(--faint)}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+.empty{color:var(--muted);font-size:12.5px}
+svg.plot text{font-family:var(--mono);font-size:10px;fill:var(--faint)}
+svg.plot .lbl{fill:var(--muted);font-family:"IBM Plex Sans",sans-serif;font-size:11px}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{position:sticky;top:0;background:var(--panel-2);text-align:left;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+.tbl th.num,.tbl td.num{text-align:right}
+.tbl th[data-dir="asc"]::after{content:" ▲"}
+.tbl th[data-dir="desc"]::after{content:" ▼"}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td.num{font-family:var(--mono);font-size:12px}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:var(--panel-2)}
+.tblwrap{border:1px solid var(--line);border-radius:10px;overflow:auto;background:var(--panel);max-height:calc(100vh - 230px)}
+
+/* map */
+.mapwrap{flex:1;position:relative;display:flex;min-width:0}
+#map{flex:1;background:radial-gradient(circle at 50% 45%,#0d1b2a 0%,#03060a 70%)}
+.legend{position:absolute;left:12px;bottom:30px;z-index:800;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;box-shadow:var(--shadow);font-size:11.5px;display:flex;flex-direction:column;gap:4px}
+.legend b{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
+.legend div{display:flex;align-items:center;gap:7px}
+.legend .sizes{display:flex;align-items:flex-end;gap:10px;margin-top:4px}
+.legend .sizes span{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.legend .sizes i{display:block;border-radius:50%;border:1.5px solid var(--muted)}
+.coords{position:absolute;left:12px;top:12px;z-index:800;font-family:var(--mono);font-size:11px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--muted)}
+.hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:900;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-weight:500;display:none;box-shadow:var(--shadow);white-space:nowrap}
+.hint u{cursor:pointer}
+.nearcard{position:absolute;left:12px;top:46px;z-index:850;width:min(330px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:12px 14px;display:none;font-size:12.5px}
+.nearcard h4{margin:0 0 2px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.nearcard h4 button{margin-left:auto;border:none;background:none;color:var(--muted);font-size:16px;padding:0 2px}
+.nearcard .from{color:var(--muted);font-size:11.5px;margin-bottom:8px}
+.nearcard .verdict{border-radius:7px;padding:7px 9px;margin:8px 0;font-weight:500;font-size:12px}
+.nearcard .verdict.ok{background:color-mix(in srgb,#009e73 14%,var(--panel));color:var(--ink)}
+.nearcard .verdict.far{background:color-mix(in srgb,#d55e00 16%,var(--panel));color:var(--ink)}
+.nearcard .nr{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:none;border-right:none;border-bottom:none;text-align:left}
+.nearcard .nr:hover{background:var(--panel-2)}
+.nearcard .nr b{font-family:var(--mono);font-weight:500;font-size:12px;text-align:right;white-space:nowrap}
+.nearcard .nr span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nearcard .nr small{display:block;color:var(--muted);font-size:11px}
+.nearcard .rank{width:18px;height:18px;border-radius:50%;background:#009e73;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.nearcard .note{color:var(--faint);font-size:10.5px;margin-top:6px}
+.pp-actions{display:flex;gap:6px;margin-top:10px}
+.pp-actions .btn{flex:1;justify-content:center;font-size:12px;padding:6px 8px}
+.sticker{width:300px;margin:0 auto;border:2px solid #0b4a47;border-radius:14px;padding:16px;text-align:center;background:#fff;color:#13212b;font-family:"IBM Plex Sans",sans-serif}
+.sticker .sb{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:17px}
+.sticker .sb img{width:28px;height:28px;border-radius:7px}
+.sticker .sb span{color:#0f9d8a}
+.sticker h3{margin:10px 0 2px;font-size:18px}
+.sticker p{margin:0;color:#5d6b75;font-size:12px}
+.sticker .qr{width:200px;height:200px;margin:12px auto 8px}
+.sticker .qr svg{width:100%;height:100%;display:block}
+.sticker .pid{font-family:"IBM Plex Mono",monospace;font-size:11px;color:#5d6b75;margin-top:6px;overflow-wrap:anywhere}
+@media print{
+  body *{visibility:hidden!important}
+  #sticker,#sticker *{visibility:visible!important}
+  #sticker{position:fixed;left:50%;top:24px;transform:translateX(-50%)}
+  dialog::backdrop{background:none}
+}
+.loading{position:absolute;inset:0;z-index:950;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 70%,transparent);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.maplibregl-map{font:inherit}
+.maplibregl-popup-content{background:var(--panel);color:var(--ink);padding:0;border-radius:10px;box-shadow:var(--shadow);width:min(300px,calc(100vw - 56px))}
+.maplibregl-popup-tip{display:none}
+.maplibregl-popup-close-button{color:var(--muted);font-size:18px;right:6px;top:4px;border-radius:6px}
+.maplibregl-ctrl-scale{font-family:var(--mono);font-size:10.5px;background:rgba(255,255,255,.8)}
+.basectl{display:flex;flex-direction:column}
+.basectl button{width:auto!important;height:auto!important;padding:6px 10px!important;font-size:12px;font-weight:500;text-align:left;white-space:nowrap;color:#13212b}
+.basectl button.on{background:#0a3552;color:#fff}
+.basectl button.lbl{border-top:1px solid #d5dbe0!important}
+.basectl button.lbl::before{content:'\2610  '}
+.basectl button.lbl.on::before{content:'\2611  '}
+.pp{padding:14px 16px}
+.pp .eyebrow{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.02em}
+.pp h3{margin:2px 0 1px;font-size:15px;line-height:1.25;padding-right:18px}
+.pp .loc{color:var(--muted);font-size:12px}
+.pp .cons{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-weight:600}
+.pp .cons small{font-weight:400;color:var(--muted);font-size:11.5px}
+.vt{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
+.vt .vh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--panel-2);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.vrow{display:grid;grid-template-columns:108px 1fr 30px;gap:8px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);width:100%;background:var(--panel);border-left:none;border-right:none;border-bottom:none;text-align:left;font-size:12.5px}
+.vrow:hover{background:var(--panel-2)}
+.vrow .trk{height:7px;background:var(--line);border-radius:2px;overflow:hidden}
+.vrow .trk span{display:block;height:100%}
+.vrow .c{font-family:var(--mono);font-size:12px;text-align:right}
+.vrow.mine{background:color-mix(in srgb,var(--focus) 14%,var(--panel))}
+.vrow.mine .lab::after{content:" ✓";color:var(--brand-2)}
+.vnote{font-size:11px;color:var(--faint);padding:6px 10px;border-top:1px solid var(--line)}
+dl.meta{display:grid;grid-template-columns:96px 1fr;gap:3px 10px;margin:10px 0 0;font-size:12px}
+dl.meta dt{color:var(--muted)}
+dl.meta dd{margin:0;font-family:var(--mono);font-size:11.5px;overflow-wrap:anywhere}
+
+/* methods */
+.prose{max-width:780px;display:flex;flex-direction:column;gap:10px}
+.prose h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:10px 0 0}
+.prose p,.prose li{margin:0}
+.prose ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);width:min(520px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(5,15,20,.45)}
+.dlg{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.dlg h3{margin:0;font-size:17px}
+.row{display:flex;gap:8px;justify-content:flex-end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:500}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;z-index:2000;transition:.2s;pointer-events:none;font-size:13px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:820px){
+  main{flex-direction:column-reverse}
+  aside{width:100%;max-height:42vh;border-right:none;border-top:1px solid var(--line)}
+  .hide-sm{display:none!important}
+  .show-sm{display:inline!important}
+  header{gap:8px;padding:0 12px}
+  .legend{display:none}
+  .coords{display:none}
+  .basectl button{padding:4px 7px!important;font-size:11px}
+  .page{padding:16px}
+  .cards{grid-template-columns:1fr}
+}
+@media (max-width:420px){
+  header{gap:4px;padding:0 10px}
+  header .btn{padding:6px 8px}
+  #locateBtn{display:none}
+  .brand{gap:7px}
+  .brand img{width:28px;height:28px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="logo.svg" alt="">
+    <div><div class="wordmark">Well<span>Wise</span></div><small class="sdg" title="UN Sustainable Development Goal 6, target 6.1: by 2030, achieve universal and equitable access to safe and affordable drinking water for all"><span class="hide-sm">UN SDG 6: Clean Water and Sanitation · Target 6.1, safe drinking water for all</span><span class="show-sm">UN SDG 6 · Target 6.1</span></small></div>
+  </div>
+  <span class="src hide-sm" id="srcBadge">loading data…</span>
+  <div class="spacer"></div>
+  <button class="btn ghost sm" id="locateBtn" title="Find the working water points nearest to you">◎<span class="hide-sm">Near me</span></button>
+  <button class="btn sm" id="nearBtn" title="Click anywhere on the map to find the nearest working water point">⌖<span class="hide-sm">Nearest water</span></button>
+  <button class="btn primary" id="addBtn">+ Add<span class="hide-sm">water point</span></button>
+</header>
+
+<main>
+  <aside>
+    <section class="sec">
+      <h2>Location</h2>
+      <div class="grid3">
+        <label class="fl">Continent<select id="fCont"></select></label>
+        <label class="fl">Country<select id="fCountry"></select></label>
+        <label class="fl">Region / city<select id="fAdm1" disabled></select></label>
+        <label class="fl">District<select id="fAdm2" disabled></select></label>
+        <label class="fl">Source<select id="fSource"></select></label>
+      </div>
+      <div class="sel" id="selText"></div>
+    </section>
+    <section class="sec">
+      <h2>Status <span class="r"><button class="btn ghost sm" id="allStatus" style="padding:0">show all</button></span></h2>
+      <div class="chips" id="statusChips"></div>
+    </section>
+    <section class="sec">
+      <h2>Data source</h2>
+      <div class="chips three" id="dbChips"></div>
+    </section>
+    <section class="sec">
+      <h2>Summary of selection</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="v" id="kN">0</div><div class="l">water points</div></div>
+        <div class="kpi"><div class="v" id="kFn">0%</div><div class="l">functional</div><div class="ci" id="kCi">95% CI</div></div>
+        <div class="kpi"><div class="v" id="kDown" style="color:var(--bad)">0</div><div class="l">broken or unsafe</div></div>
+        <div class="kpi"><div class="v" id="kPop">0</div><div class="l">people at affected points</div></div>
+      </div>
+      <div class="stack" id="kStack" aria-hidden="true"></div>
+    </section>
+    <section class="sec foot">
+      Rural water points and survey status: <a href="https://www.waterpointdata.org" target="_blank" rel="noopener">WPdx+</a> (CC BY 4.0). City water points: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL). Baseline community vote counts are simulated <span class="demo-badge">Demo data (simulated)</span>. <span id="voteStore">Your own votes stay in this browser.</span>
+    </section>
+  </aside>
+
+  <div class="content">
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="status" aria-selected="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 14s5-4.6 5-8.2A5 5 0 0 0 3 5.8C3 9.4 8 14 8 14z"/><circle cx="8" cy="6" r="1.8"/></svg>Status map</button>
+      <button class="tab" role="tab" data-tab="impact" aria-selected="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="10" r="3"/><circle cx="11" cy="6" r="4"/><circle cx="12.5" cy="13" r="1.5"/></svg>Population impact</button>
+      <button class="tab" role="tab" data-tab="analytics" aria-selected="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14h12M4 11V7M8 11V3M12 11V8"/></svg>Analytics</button>
+      <button class="tab" role="tab" data-tab="priority" aria-selected="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h7M3 12h4"/></svg>Repair priority</button>
+      <button class="tab" role="tab" data-tab="methods" aria-selected="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5h.01"/></svg>Methods</button>
+    </nav>
+
+    <div class="view on mapview" id="vMap">
+      <div class="mapwrap">
+        <div id="map" role="application" aria-label="Map of water points"></div>
+        <div class="legend" id="legend"></div>
+        <div class="coords" id="coords">lat, lng</div>
+        <div class="hint" id="hint"><span id="hintText">Click the map where the water point is</span> · <u id="cancelAdd">cancel</u></div>
+        <div class="nearcard" id="nearCard" aria-live="polite"></div>
+        <div class="loading" id="loading">Loading water point data…</div>
+      </div>
+    </div>
+
+    <div class="view page" id="vAnalytics">
+      <div><h1>Analytics</h1><p class="lede">How functionality varies across the current selection. Every chart follows the filters on the left; click a bar to drill down. Consensus status blends survey status with community votes, and baseline vote counts are <span class="demo-badge">Demo data (simulated)</span>.</p></div>
+      <div class="cards">
+        <div class="card"><h3 id="aGeoTitle">Functionality by country</h3><div class="sub">Share of points by consensus status, sorted by % working.</div><div class="chart" id="aGeo"></div></div>
+        <div class="card"><h3>Functionality by age of water point</h3><div class="sub">% working by installation decade (surveyed points with an install year). Error bars: 95% Wilson interval.</div><div id="aAge"></div></div>
+        <div class="card"><h3>Functionality by source type</h3><div class="sub">Share of points by consensus status for each kind of water source.</div><div class="chart" id="aSrc"></div></div>
+        <div class="card"><h3>Coverage by continent</h3><div class="sub">Number of water points in the selection and % working, by continent and data source.</div><div class="chart" id="aCont"></div></div>
+      </div>
+    </div>
+
+    <div class="view page" id="vPriority">
+      <div><h1>Repair priority</h1><p class="lede">Broken or unsafe water points in the current selection, ranked by the number of people they serve. Click a column to sort; click a row to see it on the map. The vote counts are <span class="demo-badge">Demo data (simulated)</span>.</p></div>
+      <div class="tblwrap"><table class="tbl" id="pTbl"><thead><tr>
+        <th data-k="rank" class="num">#</th><th data-k="name">Water point</th><th data-k="place">Location</th><th data-k="cons">Status</th>
+        <th data-k="served" class="num" data-dir="desc">People served</th><th data-k="votes" class="num">Votes <span class="demo-badge">Demo data (simulated)</span></th><th data-k="age" class="num">Years since survey</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="row" style="justify-content:flex-start"><button class="btn sm" id="csvBtn">⇩ Export selection (CSV)</button><button class="btn sm" id="resetBtn">↺ Clear my votes and points</button></div>
+    </div>
+
+    <div class="view page" id="vMethods">
+      <div class="prose">
+        <h1>Methods and data</h1>
+        <p>Around 2 billion people still lack safely managed drinking water (WHO/UNICEF JMP, 2023). Many communities have a well or tap, but water points break down and can stay broken for months because the people who could fix them do not know which ones are down. WellWise combines open survey and map data with quick reports from the people who use each water point, so repair crews and local governments can see where to act first. It supports <b>SDG 6, target 6.1</b>: universal and equitable access to safe and affordable drinking water.</p>
+        <h2>Data sources</h2>
+        <ul>
+          <li><b>Surveyed rural water points (WPdx+).</b> The Water Point Data Exchange is the largest open dataset of rural water points (CC BY 4.0). WellWise uses a seeded sample of about 460 points per country across 19 countries, drawn from pages at random offsets across each country's records so no single survey batch dominates, plus extra points whose survey recorded a water quality problem. Each country's sampled functional rate was checked against its full WPdx rate. A second WPdx sample adds up to 40 points within 25 km of each of about 40 cities in these countries (for example Lagos, Kampala, Freetown, Port-au-Prince), spread across a grid.</li>
+          <li><b>Population centres worldwide (OpenStreetMap + GeoNames).</b> Every city with at least 500,000 people (about 1,200 cities), plus the largest city of every other country, from GeoNames (CC BY 4.0). Each city gets a number of water points that grows with the square root of its population (8 to 70), drawn from drinking fountains, public taps, water points and wells mapped in OpenStreetMap within a radius that grows with city size, and spread across a grid so that one neighbourhood does not dominate. This puts most points where most people live while still covering every country.</li>
+          <li><b>Additional city water points (OpenStreetMap).</b> Drinking fountains, public taps, water points and wells mapped in OpenStreetMap inside cities on every inhabited continent (ODbL), found with OpenStreetMap's Nominatim search. Cities in countries with low access to safely managed water get about 30 points each; major cities in high-income countries get a smaller number. Points are spread across a grid so one neighbourhood does not dominate.</li>
+          <li><b>Community reports.</b> Points and votes added by users. In this demo they are saved in the browser that made them.</li>
+        </ul>
+        <h2>Status classification</h2>
+        <ul>
+          <li>WPdx <i>Functional</i> (including "needs repair" and "not in use") counts as working; <i>Non-Functional</i>, dry season and abandoned count as broken; a survey note about polluted water or poor quality counts as unsafe to drink.</li>
+          <li>OpenStreetMap points tagged as not drinkable count as unsafe, points tagged broken or disused count as broken, and the rest are unknown until people vote.</li>
+          <li><b>Consensus status</b> is the class with the most votes once a point has at least 3 votes; otherwise the survey or map status is used. Ties fall back to that status.</li>
+        </ul>
+        <h2>Community votes in this demo <span class="demo-badge">Demo data (simulated)</span></h2>
+        <p>Baseline vote counts are <b>simulated</b>: seeded random counts that loosely agree with each point's survey status (for city points, they lean towards working in high-income countries). They show how the voting layer behaves with many users. Real votes are added on top and are saved only in your own browser (local storage); nothing is sent to a server. These simulated counts are never used by any risk model.</p>
+        <h2>Statistics</h2>
+        <ul>
+          <li><b>% functional</b> is the share of points whose consensus is working, among points with a known status. The 95% interval is a Wilson score interval.</li>
+          <li><b>People at affected points</b> sums the population served (from WPdx) at broken or unsafe points. City points have no population estimate and are not counted.</li>
+          <li><b>Population impact map:</b> circle area is proportional to the population served.</li>
+        </ul>
+        <h2>Limitations</h2>
+        <ul>
+          <li>Survey dates range over many years, so a survey status can be out of date. That is the gap community votes are meant to close.</li>
+          <li>The samples are not representative of national totals. Use the full WPdx dataset for official statistics.</li>
+          <li>OpenStreetMap coverage is uneven: some cities have thousands of mapped fountains and others only a few.</li>
+        </ul>
+        <h2>Basemaps</h2>
+        <p>The map is a flat satellite map rendered with MapLibre GL. Satellite imagery © Esri and its data partners (Maxar, Earthstar Geographics). Place names, roads and borders are drawn from OpenStreetMap data (OpenFreeMap, OpenMapTiles) in Noto Sans, in English where an English name exists. Imagery is drawn from zoom 16, which covers the whole world, with sharper zoom 17 to 19 imagery layered on top wherever it exists. The street map is drawn entirely from the same OpenStreetMap vector data (land, water, parks, buildings, roads and labels). All place names are shown in English: country names are standardised, and local-script names from OpenStreetMap fall back to the English city name or water source type.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<dialog id="addDlg">
+  <form class="dlg" method="dialog" id="addForm">
+    <h3>Add a water point</h3>
+    <p class="mono" id="addCoords" style="color:var(--muted);font-size:12px;margin:0"></p>
+    <label class="f">Name or landmark<input name="name" required maxlength="60" placeholder="e.g. Borehole by the market"></label>
+    <label class="f">Source type<select name="source" id="addSource"></select></label>
+    <label class="f">What did you observe?<select name="status" id="addStatus"></select></label>
+    <label class="f">Approximate number of people who use it<input name="served" type="number" min="0" max="100000" value="250"></label>
+    <div class="row">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" value="ok">Save point</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="qrDlg">
+  <div class="dlg">
+    <div class="sticker" id="sticker"></div>
+    <p style="color:var(--muted);font-size:12px;margin:0;text-align:center">Print this and stick it on the tap, well or kiosk. Anyone who scans it lands on this water point and can report whether it works, with no app or account.</p>
+    <div class="row" style="justify-content:center">
+      <button class="btn sm" id="qrCopy">Copy link</button>
+      <button class="btn primary sm" id="qrPrint">Print sticker</button>
+      <button class="btn sm" onclick="this.closest('dialog').close()">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
+<script>
+(async () => {
+const STATUS = {
+  working:{label:'Working', hex:'#009e73'},
+  broken: {label:'Broken', hex:'#d55e00'},
+  unsafe: {label:'Unsafe to drink', hex:'#7b52ab'},
+  unknown:{label:'Unknown', hex:'#5b6b78'}
+};
+const ORDER = ['working','broken','unsafe','unknown'];
+const VOTE_KEYS = ['working','broken','unsafe'];
+const DB = {wpdx:{label:'Survey', long:'Rural survey (WPdx+)', pre:'WPDX'}, osm:{label:'City map', long:'City map (OpenStreetMap)', pre:'OSM'}, user:{label:'Community', long:'Community report', pre:'USER'}};
+const CONT_BY_ISO = {BGD:'Asia', IND:'Asia', HTI:'North America', GTM:'North America'};
+const SOURCES = ['Borehole/Tubewell','Protected Shallow Well','Protected Spring','Piped Water','Public tap','Drinking fountain','Rainwater Harvesting','Other'];
+const LS_VOTES = 'wellwise.votes.v1', LS_ADDED = 'wellwise.added.v1';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('en-US');
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+const getJSON = async u => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch(e) { return null; } };
+
+// ---------- data ----------
+const [wp, wpc, osm, osmg] = await Promise.all([getJSON('data/points.json'), getJSON('data/wpdx_cities.json'), getJSON('data/osm_points.json'), getJSON('data/osm_global.json')]);
+if (!wp) { $('#loading').textContent = 'Could not load data/points.json'; return; }
+const pts = [], wpSeen = new Set();
+for (const file of [wp, wpc]) {
+  if (!file) continue;
+  const T = file.tables;
+  for (const r of file.rows) {
+    if (wpSeen.has(r[0])) continue;
+    wpSeen.add(r[0]);
+    pts.push({db:'wpdx', id:r[0], lat:r[1], lng:r[2], cat:r[3], survey:T.survey[r[4]], country:T.country[r[5]], iso:T.iso[r[6]],
+      continent: CONT_BY_ISO[T.iso[r[6]]] || 'Africa', adm1:T.adm1[r[7]], adm2:T.adm2[r[8]], source:T.source[r[9]], tech:T.tech[r[10]],
+      installed:r[11], reported:r[12], served:r[13], org:T.org[r[14]], city: T.city ? T.city[r[15]] : null});
+  }
+}
+const osmSeen = new Set();
+for (const o of [...(osm?.raw || []), ...(osmg?.raw || [])]) if (!osmSeen.has(o.id) && osmSeen.add(o.id)) pts.push({db:'osm', id:o.id, lat:o.lat, lng:o.lng, cat:o.cat, survey:o.note, country:o.country, iso:o.iso,
+  continent:o.continent, adm1:o.city, adm2:o.district || o.city, source:o.kind, tech:'Unknown', installed:null, reported:o.checked || null,
+  served:null, org:'OpenStreetMap contributors', name:o.name, tier:o.tier});
+for (const a of lsGet(LS_ADDED, [])) pts.push(a);
+// English-only place names: one English name per country, and names in non-Latin scripts (OpenStreetMap often stores
+// local-language names) fall back to the English city name or source type
+const COUNTRY_EN = {'DR Congo':'Democratic Republic of the Congo', "Côte d'Ivoire":'Ivory Coast', 'Czech Republic':'Czechia', 'Republic of the Congo':'Congo'};
+const isLatin = s => /^[\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]*$/u.test(s);
+const PLACE_EN = {'Chattogram':'Chittagong'};
+for (const p of pts){
+  p.country = COUNTRY_EN[p.country] || p.country;
+  if (PLACE_EN[p.adm1]) p.adm1 = PLACE_EN[p.adm1];
+  if (PLACE_EN[p.adm2]) p.adm2 = PLACE_EN[p.adm2];
+  if (PLACE_EN[p.city]) p.city = PLACE_EN[p.city];
+  if (p.city && !isLatin(p.city)) p.city = null;
+  if (p.adm1 && !isLatin(p.adm1)) p.adm1 = p.city || 'Unknown';
+  if (p.adm2 && !isLatin(p.adm2)) p.adm2 = p.adm1;
+  if (p.name && !isLatin(p.name)) p.name = '';
+}
+for (const p of pts) p.key = p.db + ':' + p.id;
+const byKey = new Map(pts.map(p => [p.key, p]));
+
+// simulated community votes (seeded; loosely agree with survey / map status)
+function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const MIX = {working:[.8,.15,.05], broken:[.14,.79,.07], unsafe:[.14,.24,.62], unknown:[.4,.4,.2]};
+const MIX_OSM = {developed:[.9,.07,.03], affected:[.52,.33,.15]};
+function simVotes(p){
+  const v = {working:0,broken:0,unsafe:0};
+  if (p.db === 'user') return v;
+  const seed = p.db === 'osm' ? (p.id % 2147483647) * 7 + 13 : p.id * 2654435761;
+  const r = mulberry(seed);
+  const n = r() < .22 ? Math.floor(r()*3) : 2 + Math.floor(r()*r()*(p.db === 'osm' ? 16 : 34));
+  const m = p.db === 'osm' && p.cat === 'unknown' ? MIX_OSM[p.tier] : MIX[p.cat];
+  for (let i=0;i<n;i++){ const x = r(); v[x < m[0] ? 'working' : x < m[0]+m[1] ? 'broken' : 'unsafe']++; }
+  return v;
+}
+let myVotes = lsGet(LS_VOTES, {});
+for (const p of pts) p.sim = simVotes(p);
+// simulated baseline (demo data) plus this browser's own vote
+const votes = p => {
+  const v = {...p.sim};
+  const mine = myVotes[p.key]; if (mine) v[mine]++;
+  return v;
+};
+const vtotal = v => v.working + v.broken + v.unsafe;
+function consensus(p){
+  const v = votes(p), n = vtotal(v);
+  if (n < 3) return p.cat;
+  const top = Math.max(v.working, v.broken, v.unsafe);
+  const lead = VOTE_KEYS.filter(k => v[k] === top);
+  return lead.length === 1 ? lead[0] : (lead.includes(p.cat) ? p.cat : lead[0]);
+}
+for (const p of pts) p.cons = consensus(p);
+const countries = new Set(pts.map(p => p.country));
+$('#srcBadge').textContent = `${fmt(pts.length)} points · ${countries.size} countries · ${new Set(pts.map(p => p.continent)).size} continents`;
+
+// ---------- filters ----------
+const F = {cont:'', country:'', adm1:'', adm2:'', source:'', status:new Set(ORDER), db:new Set(['wpdx','osm','user'])};
+const uniq = arr => [...new Set(arr)].filter(Boolean).sort((a,b) => a.localeCompare(b));
+const opts = (el, first, vals) => { el.innerHTML = `<option value="">${first}</option>` + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(''); };
+const inLoc = p => (!F.cont || p.continent === F.cont) && (!F.country || p.country === F.country) && (!F.adm1 || p.adm1 === F.adm1)
+  && (!F.adm2 || p.adm2 === F.adm2) && (!F.source || p.source === F.source) && F.db.has(p.db);
+const visible = p => inLoc(p) && F.status.has(p.cons);
+
+function fillCountries(){ opts($('#fCountry'), 'All countries', uniq(pts.filter(p => !F.cont || p.continent === F.cont).map(p => p.country))); $('#fCountry').value = F.country; }
+opts($('#fCont'), 'All continents', uniq(pts.map(p => p.continent)));
+fillCountries();
+opts($('#fAdm1'), 'All regions', []); opts($('#fAdm2'), 'All districts', []);
+opts($('#fSource'), 'All source types', uniq(pts.map(p => p.source)));
+$('#addSource').innerHTML = SOURCES.map(s => `<option>${s}</option>`).join('');
+$('#addStatus').innerHTML = VOTE_KEYS.map(k => `<option value="${k}">${STATUS[k].label}</option>`).join('');
+
+function setCont(c){ F.cont = c; $('#fCont').value = c; F.country = ''; fillCountries(); setCountry('', false); update(true); }
+function setCountry(c, go=true){
+  F.country = c; F.adm1 = ''; F.adm2 = '';
+  if (c && !F.cont) { F.cont = pts.find(p => p.country === c)?.continent || ''; $('#fCont').value = F.cont; fillCountries(); }
+  $('#fCountry').value = c;
+  const a = $('#fAdm1');
+  opts(a, 'All regions / cities', c ? uniq(pts.filter(p => p.country === c).map(p => p.adm1)) : []);
+  a.disabled = !c; setAdm1('', false);
+  if (go) update(true);
+}
+function setAdm1(r, go=true){
+  F.adm1 = r; F.adm2 = ''; $('#fAdm1').value = r;
+  const d = $('#fAdm2');
+  opts(d, 'All districts', r ? uniq(pts.filter(p => p.country === F.country && p.adm1 === r).map(p => p.adm2)) : []);
+  d.disabled = !r;
+  if (go) update(true);
+}
+$('#fCont').onchange = e => setCont(e.target.value);
+$('#fCountry').onchange = e => setCountry(e.target.value);
+$('#fAdm1').onchange = e => setAdm1(e.target.value);
+$('#fAdm2').onchange = e => { F.adm2 = e.target.value; update(true); };
+$('#fSource').onchange = e => { F.source = e.target.value; update(false); };
+$('#statusChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const k = b.dataset.s; F.status.has(k) ? F.status.delete(k) : F.status.add(k); update(false);
+});
+$('#dbChips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const k = b.dataset.d; F.db.has(k) ? F.db.delete(k) : F.db.add(k); update(false);
+});
+$('#allStatus').onclick = () => { F.status = new Set(ORDER); update(false); };
+
+// ---------- tabs ----------
+let tab = 'status';
+const VIEW = {status:'vMap', impact:'vMap', analytics:'vAnalytics', priority:'vPriority', methods:'vMethods'};
+function setTab(t){
+  tab = t;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === VIEW[t]));
+  try { history.replaceState(null, '', '#' + t); } catch(e) {}
+  if (VIEW[t] === 'vMap') { map.resize(); drawMarkers(); renderLegend(); }
+  else closePopup();
+  renderTab();
+}
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) setTab(b.dataset.tab); });
+
+// ---------- map (MapLibre GL: flat satellite map) ----------
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const raster = (url, attribution, maxzoom=19, minzoom=0) => ({type:'raster', tiles:[url], tileSize:256, maxzoom, minzoom, attribution});
+const NAME = ['coalesce', ['get','name:en'], ['get','name_en'], ['get','name:latin'], ['get','name']];
+const REG = ['literal', ['Noto Sans Regular']], BOLD = ['literal', ['Noto Sans Bold']], ITAL = ['literal', ['Noto Sans Italic']];
+const zi = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
+const roadClass = (...c) => ['match', ['get','class'], c, true, false];
+const label = (id, layer, filter, minzoom, maxzoom, size, font, extra={}) => ({id, type:'symbol', source:'omt', 'source-layer':layer, ...(filter ? {filter} : {}), minzoom, maxzoom,
+  layout:{'text-field':NAME, 'text-font':font, 'text-size':size, 'text-max-width':8, 'text-padding':3, ...extra}, paint:{}});
+const STREET_ONLY = new Set(['v-bg','v-landcover','v-park','v-water-fill','v-building','v-road-minor-case','v-road-major-case']);
+const VECTOR_LAYERS = [
+  {id:'v-bg', type:'background', paint:{'background-color':'#f2f2f0'}},
+  {id:'v-landcover', type:'fill', source:'omt', 'source-layer':'landcover', filter:['match', ['get','class'], ['wood','grass','farmland'], true, false],
+    paint:{'fill-color':['match', ['get','class'], 'wood', '#e1e8dc', '#e9ede4'], 'fill-opacity':.6}},
+  {id:'v-park', type:'fill', source:'omt', 'source-layer':'park', paint:{'fill-color':'#dfe8da', 'fill-opacity':.9}},
+  {id:'v-water-fill', type:'fill', source:'omt', 'source-layer':'water', paint:{'fill-color':'#cfdde7'}},
+  {id:'v-building', type:'fill', source:'omt', 'source-layer':'building', minzoom:14, paint:{'fill-color':'#e9e9e7', 'fill-outline-color':'#e0e0de'}},
+  {id:'v-border-state', type:'line', source:'omt', 'source-layer':'boundary', minzoom:4, filter:['all', ['==', ['get','admin_level'], 4], ['!=', ['get','maritime'], 1]],
+    paint:{'line-width':zi(4, .5, 10, 1.2), 'line-dasharray':[3, 2]}},
+  {id:'v-border-country', type:'line', source:'omt', 'source-layer':'boundary', filter:['all', ['==', ['get','admin_level'], 2], ['!=', ['get','maritime'], 1]],
+    paint:{'line-width':zi(1, .6, 5, 1.2, 12, 2.2)}},
+  {id:'v-road-minor-case', type:'line', source:'omt', 'source-layer':'transportation', minzoom:13, filter:roadClass('minor','service','tertiary','secondary'),
+    layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-width':zi(13, 2.5, 16, 9, 19, 26)}},
+  {id:'v-road-minor', type:'line', source:'omt', 'source-layer':'transportation', minzoom:11, filter:roadClass('minor','service','tertiary','secondary'),
+    layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-width':zi(11, .5, 13, 1.5, 16, 7, 19, 22)}},
+  {id:'v-road-major-case', type:'line', source:'omt', 'source-layer':'transportation', minzoom:8, filter:roadClass('primary','trunk','motorway'),
+    layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-width':zi(8, 1.5, 12, 4, 16, 14, 19, 32)}},
+  {id:'v-road-major', type:'line', source:'omt', 'source-layer':'transportation', minzoom:5, filter:roadClass('primary','trunk','motorway'),
+    layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-width':zi(5, .5, 8, 1, 12, 3, 16, 11, 19, 28)}},
+  label('v-water', 'water_name', ['match', ['geometry-type'], ['Point','MultiPoint'], true, false], 3, 24, zi(3, 10, 8, 13, 14, 15), ITAL, {'text-letter-spacing':.1}),
+  label('v-water-line', 'water_name', ['match', ['geometry-type'], ['LineString','MultiLineString'], true, false], 8, 24, zi(8, 10, 14, 13), ITAL, {'symbol-placement':'line', 'text-letter-spacing':.1}),
+  label('v-road-name', 'transportation_name', ['has','name'], 13, 24, zi(13, 10, 16, 12.5, 19, 15), REG, {'symbol-placement':'line', 'text-rotation-alignment':'map'}),
+  label('v-neighbourhood', 'place', ['match', ['get','class'], ['suburb','neighbourhood','quarter'], true, false], 12, 17, zi(12, 10, 16, 12), REG,
+    {'text-transform':'uppercase', 'text-letter-spacing':.12}),
+  label('v-village', 'place', ['match', ['get','class'], ['village','hamlet'], true, false], 11, 17, zi(11, 10.5, 15, 13), REG),
+  label('v-town', 'place', ['==', ['get','class'], 'town'], 8, 16, zi(8, 11, 12, 13.5, 15, 15), REG, {'symbol-sort-key':['get','rank']}),
+  label('v-city', 'place', ['==', ['get','class'], 'city'], 3, 15, zi(3, 10.5, 6, 12.5, 9, 15, 13, 19),
+    ['case', ['==', ['get','capital'], 2], BOLD, REG], {'symbol-sort-key':['get','rank'], 'text-max-width':7}),
+  label('v-state', 'place', ['match', ['get','class'], ['state','province'], true, false], 4, 8, zi(4, 9.5, 7, 12), REG,
+    {'text-transform':'uppercase', 'text-letter-spacing':.15}),
+  label('v-country', 'place', ['==', ['get','class'], 'country'], 1, 8, zi(1, 9.5, 3, 12.5, 5, 15, 7, 17), REG,
+    {'symbol-sort-key':['get','rank'], 'text-max-width':6, 'text-letter-spacing':.03})
+];
+// Google-like colours per basemap ('hybrid' = satellite with vector overlay, 'street' = all-vector map).
+// Labels (every symbol layer) can be switched off on either basemap.
+let styleReady = false, baseMode = 'hybrid', showLabels = true;
+const THEMES = {
+  hybrid: {text:'#dfe3e6', textMinor:'#c4cacf', water:'#9fb6c6', halo:'rgba(0,0,0,0.55)', haloW:1, textOp:.82, minorTextOp:.7,
+    border:'rgba(255,255,255,0.45)', state:'rgba(255,255,255,0.25)', borderW:.75, major:'#cbb98a', majorOp:.32, minor:'#ffffff', minorOp:.12, minorScale:.4,
+    caseColor:'#000', caseOp:0, building:false},
+  street: {text:'#70757a', textMinor:'#8d9296', water:'#7f9db3', halo:'#ffffff', haloW:1.4, textOp:1, minorTextOp:1,
+    border:'#b9bdc1', state:'#d3d6d9', borderW:1, major:'#ece4cc', majorOp:1, minor:'#ffffff', minorOp:1, minorScale:1,
+    caseColor:'#e2e4e6', caseOp:1, building:true}
+};
+function applyTheme(){
+  // isStyleLoaded() is false whenever tiles are still downloading, so it cannot gate this; the style itself only
+  // needs to have loaded once, and the load handler applies the current choice if a button is clicked before that
+  if (!styleReady) return;
+  const mode = baseMode;
+  const vis = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  vis('sat', mode !== 'street'); vis('satHi', mode !== 'street');
+  for (const l of VECTOR_LAYERS) vis(l.id, (mode === 'street' || !STREET_ONLY.has(l.id)) && (showLabels || l.type !== 'symbol'));
+  const t = THEMES[mode], P = (id, k, v) => map.setPaintProperty(id, k, v);
+  P('v-border-country', 'line-color', t.border); P('v-border-state', 'line-color', t.state);
+  P('v-border-country', 'line-width', zi(1, .5 * t.borderW, 5, 1 * t.borderW, 12, 1.8 * t.borderW));
+  // satellite imagery is desaturated and dimmed slightly so the coloured points stand out
+  for (const id of ['sat','satHi']) { P(id, 'raster-saturation', mode === 'street' ? 0 : -.45); P(id, 'raster-brightness-max', mode === 'street' ? 1 : .78); P(id, 'raster-contrast', mode === 'street' ? 0 : -.08); }
+  P('v-road-major', 'line-color', t.major); P('v-road-major', 'line-opacity', t.majorOp);
+  P('v-road-minor', 'line-color', t.minor); P('v-road-minor', 'line-opacity', t.minorOp);
+  P('v-road-minor', 'line-width', zi(11, .5 * t.minorScale, 13, 1.5 * t.minorScale, 16, 7 * t.minorScale, 19, 22 * t.minorScale));
+  P('v-road-major-case', 'line-color', '#ddd3b6'); P('v-road-minor-case', 'line-color', t.caseColor);
+  for (const id of ['v-country','v-city','v-town']) { P(id, 'text-color', t.text); P(id, 'text-halo-color', t.halo); P(id, 'text-halo-width', t.haloW); P(id, 'text-halo-blur', .3); P(id, 'text-opacity', t.textOp); }
+  for (const id of ['v-state','v-village','v-neighbourhood','v-road-name']) { P(id, 'text-color', t.textMinor); P(id, 'text-halo-color', t.halo); P(id, 'text-halo-width', t.haloW); P(id, 'text-halo-blur', .3); P(id, 'text-opacity', t.minorTextOp); }
+  for (const id of ['v-water','v-water-line']) { P(id, 'text-color', t.water); P(id, 'text-halo-color', t.halo); P(id, 'text-halo-width', mode === 'street' ? 1.2 : 1); }
+}
+const map = new maplibregl.Map({
+  container:'map', center:[15, 15], zoom:1.6, minZoom:1, maxZoom:19, maxPitch:0, dragRotate:false, pitchWithRotate:false, touchPitch:false,
+  renderWorldCopies:true, attributionControl:{compact:true},
+  style:{version:8,
+    // labels, roads and borders are drawn as vectors (OpenFreeMap / OpenMapTiles, OpenStreetMap data) in Noto Sans,
+    // styled after Google Maps: white text with a dark halo over satellite, gray text with a white halo on the street map
+    glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources:{
+      // base imagery: Esri has real imagery everywhere up to zoom 16, so tiles stop there and are stretched beyond it
+      sat: raster(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imagery © Esri, Maxar, Earthstar Geographics', 16),
+      // detail imagery (zoom 17 to 19) where it exists; blankTile=false returns no tile instead of a 'not available' placeholder,
+      // so the base layer shows through in remote areas
+      satHi: raster(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false', '', 19, 17),
+      omt: {type:'vector', url:'https://tiles.openfreemap.org/planet', attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'},
+      pts: {type:'geojson', data:{type:'FeatureCollection', features:[]}}
+    },
+    layers:[
+      {id:'sat', type:'raster', source:'sat'},
+      {id:'satHi', type:'raster', source:'satHi', minzoom:16.5},
+      ...VECTOR_LAYERS,
+      {id:'pts', type:'circle', source:'pts'}
+    ]}
+});
+const mapReady = new Promise(r => map.on('load', () => { styleReady = true; applyTheme(); r(); }));
+window.ttMap = map;  // handle for debugging in the browser console
+map.touchZoomRotate.disableRotation();
+// missing detail tiles are expected in remote areas (Esri answers 404 without CORS headers, so they surface as fetch
+// errors); the zoom-16 base imagery underneath covers them, so tile errors are not reported
+map.on('error', e => { if (!e?.sourceId && !e?.tile) console.error(e?.error || e); });
+map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
+map.addControl(new maplibregl.ScaleControl({unit:'metric'}), 'bottom-right');
+class BaseControl {
+  onAdd(){
+    const d = document.createElement('div');
+    d.className = 'maplibregl-ctrl maplibregl-ctrl-group basectl';
+    d.innerHTML = '<button data-b="hybrid" class="on" title="Satellite imagery">Satellite</button><button data-b="street" title="Light street map">Street map</button>'
+      + '<button data-l class="on lbl" aria-pressed="true" title="Show or hide place and road names">Labels</button>';
+    d.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-l')) {
+        showLabels = !showLabels;
+        b.classList.toggle('on', showLabels); b.setAttribute('aria-pressed', showLabels);
+      } else {
+        baseMode = b.dataset.b;
+        d.querySelectorAll('button[data-b]').forEach(x => x.classList.toggle('on', x === b));
+      }
+      applyTheme();
+    });
+    return (this.el = d);
+  }
+  onRemove(){ this.el.remove(); }
+}
+map.addControl(new BaseControl(), 'top-right');
+
+const radiusFor = p => p.served ? Math.min(34, 2.5 + Math.sqrt(p.served) * .32) : 2;
+const impactR = radiusFor;
+function setPtsStyle(){
+  if (!map.getLayer('pts')) return;
+  const color = ['match', ['get','c'], 'working', STATUS.working.hex, 'broken', STATUS.broken.hex, 'unsafe', STATUS.unsafe.hex, STATUS.unknown.hex];
+  const P = tab === 'impact' ? {
+    'circle-color': color,
+    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['max', 1.5, ['*', ['get','r'], .3]], 5, ['*', ['get','r'], .6], 10, ['get','r'], 16, ['*', ['get','r'], 1.6]],
+    'circle-opacity': ['case', ['>', ['get','s'], 0], .45, .2],
+    'circle-stroke-color': color, 'circle-stroke-width': 1, 'circle-stroke-opacity': .9
+  } : {
+    'circle-color': color,
+    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 2, 4, 3, 8, 4.5, 12, 6.5, 16, 9],
+    'circle-opacity': .95,
+    'circle-stroke-color': '#ffffff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 1, .3, 6, 1, 12, 1.5], 'circle-stroke-opacity': .9
+  };
+  for (const [k, v] of Object.entries(P)) map.setPaintProperty('pts', k, v);
+  map.setLayoutProperty('pts', 'circle-sort-key', tab === 'impact' ? ['-', 0, ['get','r']] : 0);
+}
+function drawMarkers(){
+  const src = map.getSource('pts'); if (!src) return;
+  const features = [];
+  for (const p of pts) if (visible(p)) features.push({type:'Feature', geometry:{type:'Point', coordinates:[p.lng, p.lat]}, properties:{k:p.key, c:p.cons, r:radiusFor(p), s:p.served || 0}});
+  src.setData({type:'FeatureCollection', features});
+  setPtsStyle();
+}
+map.on('mousemove', e => { $('#coords').textContent = `lat ${e.lngLat.lat.toFixed(4)}, lng ${e.lngLat.lng.toFixed(4)}`; });
+map.on('click', 'pts', e => { if (adding || nearing) return; const p = byKey.get(e.features[0].properties.k); if (p) openPoint(p); });
+map.on('mouseenter', 'pts', () => { if (!adding && !nearing) map.getCanvas().style.cursor = 'pointer'; });
+map.on('mouseleave', 'pts', () => { if (!adding && !nearing) map.getCanvas().style.cursor = ''; });
+
+function renderLegend(){
+  const st = ORDER.map(k => `<div><span class="sw" style="background:${STATUS[k].hex}"></span>${STATUS[k].label}</div>`).join('');
+  if (tab === 'impact'){
+    const sz = n => { const d = impactR({served:n})*2; return `<span><i style="width:${d}px;height:${d}px"></i>${n >= 1000 ? n/1000 + 'k' : n}</span>`; };
+    $('#legend').innerHTML = `<b>People served</b><div class="sizes">${sz(100)}${sz(1000)}${sz(5000)}${sz(10000)}</div><b style="margin-top:6px">Consensus status</b>${st}`;
+  } else $('#legend').innerHTML = `<b>Consensus status</b>${st}`;
+}
+
+// ---------- popup ----------
+function wilson(k, n){
+  if (!n) return [0,0];
+  const z = 1.96, ph = k/n, d = 1 + z*z/n, c = ph + z*z/(2*n), w = z*Math.sqrt(ph*(1-ph)/n + z*z/(4*n*n));
+  return [Math.max(0,(c-w)/d), Math.min(1,(c+w)/d)];
+}
+const title = p => p.name || p.source;
+const place = p => (p.city ? `Greater ${p.city} · ` : '') + [p.adm2 !== p.adm1 ? p.adm2 : '', p.adm1, p.country].filter(x => x && x !== 'Unknown').join(', ');
+function popupHtml(p){
+  const v = votes(p), n = vtotal(v), mine = myVotes[p.key];
+  const top = Math.max(v.working, v.broken, v.unsafe);
+  const basis = n >= 3 ? `${top} of ${n} votes` : p.db === 'wpdx' ? 'from survey (fewer than 3 votes)' : 'fewer than 3 votes';
+  const rows = VOTE_KEYS.map(k => `<button class="vrow ${mine===k?'mine':''}" data-vote="${k}" data-key="${esc(p.key)}" title="Vote: ${STATUS[k].label}">
+      <span class="lab" style="display:flex;align-items:center;gap:7px"><span class="sw" style="background:${STATUS[k].hex}"></span>${STATUS[k].label}</span>
+      <span class="trk"><span style="width:${n ? v[k]/n*100 : 0}%;background:${STATUS[k].hex}"></span></span>
+      <span class="c">${v[k]}</span></button>`).join('');
+  return `<div class="pp">
+    <div class="eyebrow">${DB[p.db].pre}-${p.id} · ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</div>
+    <h3>${esc(title(p))}</h3>
+    <div class="loc">${esc(place(p))}</div>
+    <div class="cons"><span class="sw" style="background:${STATUS[p.cons].hex}"></span>${STATUS[p.cons].label} <small>· consensus, ${basis}</small></div>
+    <div class="vt">
+      <div class="vh"><span>Community votes <span class="demo-badge">Demo data (simulated)</span></span><span class="mono">n = ${n}</span></div>
+      ${rows}
+      <div class="vnote">${mine ? 'Your vote is highlighted. Tap another option to change it.' : 'Tap a row to cast your vote.'} Counts other than yours are simulated (demo data).</div>
+    </div>
+    <dl class="meta">
+      <dt>${p.db === 'wpdx' ? 'Survey status' : 'Recorded status'}</dt><dd>${esc(p.survey)}</dd>
+      <dt>Last checked</dt><dd>${p.reported ? esc(p.reported) : 'n/a'}</dd>
+      <dt>Source type</dt><dd>${esc(p.source)}${p.tech && p.tech !== 'Unknown' ? ' · ' + esc(p.tech) : ''}</dd>
+      ${p.installed ? `<dt>Installed</dt><dd>${p.installed}</dd>` : ''}
+      <dt>People served</dt><dd>${p.served != null ? fmt(p.served) : 'not estimated'}</dd>
+      <dt>Data source</dt><dd>${esc(DB[p.db].long)}${p.db === 'wpdx' ? ' · ' + esc(p.org) : ''}</dd>
+    </dl>
+    <div class="pp-actions">
+      <button class="btn" data-near="${esc(p.key)}" title="Find the closest working water points to this one">⌖ Nearest working</button>
+      <button class="btn" data-qr="${esc(p.key)}" title="Printable QR sticker for this water point">▦ QR sticker</button>
+    </div>
+  </div>`;
+}
+let popup = null;
+function closePopup(){ if (popup) { popup.remove(); popup = null; } }
+function openPoint(p){ closePopup(); popup = new maplibregl.Popup({maxWidth:'320px', offset:10, focusAfterOpen:false}).setLngLat([p.lng, p.lat]).setHTML(popupHtml(p)).addTo(map); }
+function showOnMap(p){
+  if (VIEW[tab] !== 'vMap') setTab('status');
+  if (!visible(p)) { F.status.add(p.cons); F.db.add(p.db); update(false); }
+  closePopup();
+  map.flyTo({center:[p.lng, p.lat], zoom:Math.max(map.getZoom(), 16), speed:1.6, essential:true});
+  map.once('moveend', () => openPoint(p));
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.vrow[data-vote]'); if (!b) return;
+  const p = byKey.get(b.dataset.key); if (!p) return;
+  const k = b.dataset.vote;
+  const before = myVotes[p.key];
+  if (before === k) { delete myVotes[p.key]; toast('Vote removed.'); }
+  else { myVotes[p.key] = k; toast(`Thanks. You reported this point as ${STATUS[k].label.toLowerCase()}.`); }
+  const refresh = () => { p.cons = consensus(p); drawMarkers(); if (popup) popup.setHTML(popupHtml(p)); renderSide(); };
+  refresh();
+  lsSet(LS_VOTES, myVotes);
+});
+
+// ---------- sidebar ----------
+function counts(list){ const c = {working:0,broken:0,unsafe:0,unknown:0}; for (const p of list) c[p.cons]++; return c; }
+function renderSide(){
+  const loc = pts.filter(inLoc), c0 = counts(loc);
+  $('#statusChips').innerHTML = ORDER.map(k =>
+    `<button class="chip" data-s="${k}" aria-pressed="${F.status.has(k)}"><span class="sw" style="background:${STATUS[k].hex}"></span>${STATUS[k].label}<span class="n">${fmt(c0[k])}</span></button>`).join('');
+  const dbn = {wpdx:0, osm:0, user:0};
+  for (const p of pts) if ((!F.cont || p.continent === F.cont) && (!F.country || p.country === F.country)) dbn[p.db]++;
+  $('#dbChips').innerHTML = Object.keys(DB).map(k => `<button class="chip" data-d="${k}" aria-pressed="${F.db.has(k)}" title="${DB[k].long}">${DB[k].label}<span class="n">${fmt(dbn[k])}</span></button>`).join('');
+
+  const sel = loc.filter(p => F.status.has(p.cons)), c = counts(sel);
+  let pop = 0; for (const p of sel) if ((p.cons === 'broken' || p.cons === 'unsafe') && p.served) pop += p.served;
+  const known = c.working + c.broken + c.unsafe, [lo, hi] = wilson(c.working, known);
+  $('#kN').textContent = fmt(sel.length);
+  $('#kFn').textContent = known ? (c.working/known*100).toFixed(1) + '%' : 'n/a';
+  $('#kCi').textContent = known ? `95% CI ${(lo*100).toFixed(1)} to ${(hi*100).toFixed(1)}` : '95% CI n/a';
+  $('#kDown').textContent = fmt(c.broken + c.unsafe);
+  $('#kPop').textContent = pop >= 1e6 ? (pop/1e6).toFixed(2) + 'M' : fmt(pop);
+  $('#kStack').innerHTML = sel.length ? ORDER.map(k => `<span title="${STATUS[k].label}: ${c[k]}" style="width:${c[k]/sel.length*100}%;background:${STATUS[k].hex}"></span>`).join('') : '';
+  const where = [F.adm2, F.adm1, F.country || F.cont].filter(Boolean).join(', ') || 'World';
+  $('#selText').innerHTML = `Selection: <b>${esc(where)}</b>${F.source ? ' · ' + esc(F.source) : ''} · <span class="mono">n = ${fmt(sel.length)}</span>`;
+  if (tab === 'analytics' || tab === 'priority') renderTab();
+}
+
+// ---------- analytics ----------
+function stackRows(groups, clickable){
+  if (!groups.length) return '<div class="empty">Not enough points in this selection.</div>';
+  return groups.map(o => `<${clickable ? 'button' : 'div'} class="crow" data-k="${esc(o.k)}" title="${esc(o.k)}: ${o.w} working, ${o.b} broken, ${o.u} unsafe, ${o.x} unknown (n = ${o.n})">
+      <span class="nm">${esc(o.k)}</span>
+      <span class="trk"><span style="width:${o.w/o.n*100}%;background:${STATUS.working.hex}"></span><span style="width:${o.b/o.n*100}%;background:${STATUS.broken.hex}"></span><span style="width:${o.u/o.n*100}%;background:${STATUS.unsafe.hex}"></span><span style="width:${o.x/o.n*100}%;background:${STATUS.unknown.hex}"></span></span>
+      <span class="val">${o.kn ? (o.f*100).toFixed(0) + '%' : 'n/a'} <span style="color:var(--faint)">n${fmt(o.n)}</span></span></${clickable ? 'button' : 'div'}>`).join('')
+    + `<div class="axis"><div></div><div><span>0</span><span>50</span><span>100%</span></div><div></div></div>`;
+}
+function group(list, key, min=1){
+  const g = new Map();
+  for (const p of list){ const k = typeof key === 'function' ? key(p) : p[key]; if (k == null) continue; const o = g.get(k) || {k, n:0, w:0, b:0, u:0, x:0}; o.n++; o[{working:'w',broken:'b',unsafe:'u',unknown:'x'}[p.cons]]++; g.set(k, o); }
+  return [...g.values()].filter(o => o.n >= min).map(o => ({...o, kn:o.w+o.b+o.u, f:(o.w+o.b+o.u) ? o.w/(o.w+o.b+o.u) : 0}));
+}
+function renderAnalytics(){
+  const sel = pts.filter(visible);
+  const key = F.adm1 ? 'adm2' : F.country ? 'adm1' : F.cont ? 'country' : 'country';
+  $('#aGeoTitle').textContent = 'Functionality by ' + ({country:'country', adm1:'region or city', adm2:'district'}[key]);
+  $('#aGeo').innerHTML = stackRows(group(sel, key, key === 'country' ? 1 : 3).sort((a,b) => b.f - a.f || b.n - a.n).slice(0, 16), true);
+  $('#aSrc').innerHTML = stackRows(group(sel, 'source', 5).sort((a,b) => b.n - a.n).slice(0, 10), false);
+  $('#aCont').innerHTML = stackRows(group(sel, p => `${p.continent} · ${DB[p.db].label}`, 1).sort((a,b) => a.k.localeCompare(b.k)), false);
+
+  // age chart: % working by install decade, with Wilson intervals
+  const dec = group(sel.filter(p => p.installed >= 1950 && p.installed <= 2025), p => Math.floor(p.installed/10)*10, 15).sort((a,b) => a.k - b.k);
+  if (dec.length < 2) { $('#aAge').innerHTML = '<div class="empty">Not enough surveyed points with an install year in this selection.</div>'; return; }
+  const W = 520, H = 210, L0 = 38, R0 = 10, T0 = 10, B0 = 34, iw = W - L0 - R0, ih = H - T0 - B0;
+  const x = i => L0 + (i + .5) * iw / dec.length, y = v => T0 + ih * (1 - v);
+  let s = `<svg class="plot" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Percent working by installation decade">`;
+  for (const t of [0, .25, .5, .75, 1]) s += `<line x1="${L0}" x2="${W-R0}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L0-6}" y="${y(t)+3}" text-anchor="end">${t*100}%</text>`;
+  const bw = Math.min(34, iw / dec.length * .6);
+  dec.forEach((o, i) => {
+    const [lo, hi] = wilson(o.w, o.kn);
+    s += `<rect x="${x(i)-bw/2}" y="${y(o.f)}" width="${bw}" height="${ih*o.f}" fill="${STATUS.working.hex}" opacity=".8"><title>${o.k}s: ${(o.f*100).toFixed(1)}% working (n = ${o.kn})</title></rect>`;
+    s += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(hi)}" y2="${y(lo)}" stroke="var(--ink)" stroke-width="1.2"/><line x1="${x(i)-4}" x2="${x(i)+4}" y1="${y(hi)}" y2="${y(hi)}" stroke="var(--ink)"/><line x1="${x(i)-4}" x2="${x(i)+4}" y1="${y(lo)}" y2="${y(lo)}" stroke="var(--ink)"/>`;
+    s += `<text x="${x(i)}" y="${H-B0+14}" text-anchor="middle" class="lbl">${o.k}s</text><text x="${x(i)}" y="${H-B0+26}" text-anchor="middle">n${o.kn}</text>`;
+  });
+  $('#aAge').innerHTML = s + '</svg>';
+}
+$('#aGeo').addEventListener('click', e => {
+  const b = e.target.closest('.crow'); if (!b) return;
+  const k = b.dataset.k;
+  if (!F.country) setCountry(k); else if (!F.adm1) setAdm1(k); else { F.adm2 = k; $('#fAdm2').value = k; update(true); }
+});
+
+// ---------- priority table ----------
+let sortK = 'served', sortDir = -1, prioRows = [];
+const yrs = p => p.reported ? (Date.now() - Date.parse(p.reported)) / 3.156e10 : null;
+function renderPriority(){
+  prioRows = pts.filter(p => visible(p) && (p.cons === 'broken' || p.cons === 'unsafe')).map(p => {
+    const v = votes(p);
+    return {p, name:title(p), place:place(p), cons:p.cons, served:p.served ?? -1, votes:vtotal(v), age:yrs(p) ?? -1};
+  });
+  prioRows.sort((a,b) => b.served - a.served).forEach((r, i) => r.rank = i + 1);
+  prioRows.sort((a,b) => { const x = a[sortK], y = b[sortK]; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sortDir; });
+  const show = prioRows.slice(0, 200);
+  $('#pTbl tbody').innerHTML = show.length ? show.map(r => `<tr data-key="${esc(r.p.key)}">
+    <td class="num">${r.rank}</td><td>${esc(r.name)}</td><td>${esc(r.place)}</td>
+    <td><span class="sw" style="background:${STATUS[r.cons].hex};margin-right:6px"></span>${STATUS[r.cons].label}</td>
+    <td class="num">${r.served >= 0 ? fmt(r.served) : 'n/a'}</td><td class="num">${r.votes}</td><td class="num">${r.age >= 0 ? r.age.toFixed(1) : 'n/a'}</td></tr>`).join('')
+    + (prioRows.length > 200 ? `<tr><td colspan="7" style="color:var(--muted)">Showing 200 of ${fmt(prioRows.length)}. Narrow the location filter or export CSV for the full list.</td></tr>` : '')
+    : `<tr><td colspan="7" style="color:var(--muted)">No broken or unsafe points in this selection.</td></tr>`;
+  document.querySelectorAll('#pTbl th').forEach(th => th.dataset.dir = th.dataset.k === sortK ? (sortDir > 0 ? 'asc' : 'desc') : '');
+}
+$('#pTbl thead').addEventListener('click', e => {
+  const th = e.target.closest('th'); if (!th) return;
+  const k = th.dataset.k; if (sortK === k) sortDir = -sortDir; else { sortK = k; sortDir = ['name','place','cons','rank'].includes(k) ? 1 : -1; }
+  renderPriority();
+});
+$('#pTbl tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-key]'); if (tr) showOnMap(byKey.get(tr.dataset.key)); });
+
+function renderTab(){ if (tab === 'analytics') renderAnalytics(); else if (tab === 'priority') renderPriority(); }
+
+function update(fit){
+  closePopup();
+  if (VIEW[tab] === 'vMap') drawMarkers();
+  renderSide(); renderTab();
+  if (fit){
+    const sel = pts.filter(inLoc);
+    if (!sel.length) return;
+    if (!F.cont && !F.country) { map.flyTo({center:[15, 15], zoom:1.6, duration:1500}); return; }
+    let a = 90, b = 180, c = -90, d = -180;
+    for (const p of sel){ a = Math.min(a, p.lat); c = Math.max(c, p.lat); b = Math.min(b, p.lng); d = Math.max(d, p.lng); }
+    map.fitBounds([[b, a], [d, c]], {padding:50, maxZoom:13, duration:1600});
+  }
+}
+
+// ---------- add point ----------
+let adding = false, nearing = false, pending = null;
+function setMode(mode){
+  adding = mode === 'add'; nearing = mode === 'near';
+  $('#hint').style.display = mode ? 'block' : 'none';
+  $('#hintText').textContent = adding ? 'Click the map where the water point is' : 'Click anywhere to find the nearest working water';
+  $('#addBtn').classList.toggle('active', adding); $('#nearBtn').classList.toggle('active', nearing);
+  map.getCanvas().style.cursor = mode ? 'crosshair' : '';
+}
+const setAdding = on => setMode(on ? 'add' : null);
+$('#addBtn').onclick = () => { if (VIEW[tab] !== 'vMap') setTab('status'); setMode(adding ? null : 'add'); };
+$('#nearBtn').onclick = () => { if (VIEW[tab] !== 'vMap') setTab('status'); setMode(nearing ? null : 'near'); };
+$('#cancelAdd').onclick = () => setMode(null);
+map.on('click', e => {
+  if (nearing) { setMode(null); showNearest(e.lngLat.lat, e.lngLat.lng, 'the point you clicked'); return; }
+  if (!adding) return; pending = {lat:e.lngLat.lat, lng:e.lngLat.lng}; setAdding(false);
+  $('#addForm').reset(); $('#addCoords').textContent = `lat ${pending.lat.toFixed(5)}, lng ${pending.lng.toFixed(5)}`;
+  $('#addDlg').showModal();
+});
+$('#addDlg').addEventListener('close', async () => {
+  if ($('#addDlg').returnValue !== 'ok' || !pending) return;
+  const f = new FormData($('#addForm'));
+  let near = null, best = Infinity;
+  for (const q of pts){ const d = (q.lat-pending.lat)**2 + (q.lng-pending.lng)**2; if (d < best) { best = d; near = q; } }
+  const close = near && Math.sqrt(best) < 1.0;
+  let newId = Date.now();
+  const p = {db:'user', id: newId, name: f.get('name').trim(), lat: pending.lat, lng: pending.lng, cat: f.get('status'),
+    survey:'Not surveyed (community report)', country: close ? near.country : 'Other', iso:'', continent: close ? near.continent : 'Other',
+    adm1: close ? near.adm1 : 'Unknown', adm2: close ? near.adm2 : 'Unknown', source: f.get('source'), tech:'Unknown', installed:null,
+    reported:new Date().toISOString().slice(0,10), served: Math.max(0, Number(f.get('served')) || 0), org:'WellWise user'};
+  p.key = 'user:' + p.id; p.sim = simVotes(p); myVotes[p.key] = p.cat; p.cons = consensus(p);
+  pts.push(p); byKey.set(p.key, p);
+  { const added = lsGet(LS_ADDED, []); const {sim, cons, ...save} = p; added.push(save); lsSet(LS_ADDED, added); lsSet(LS_VOTES, myVotes); }
+  if (![...$('#fCountry').options].some(o => o.value === p.country)) $('#fCountry').add(new Option(p.country, p.country));
+  F.status.add(p.cons); F.db.add('user'); pending = null;
+  drawMarkers(); renderSide(); openPoint(p); toast('Water point added.');
+});
+
+// ---------- nearest working water ----------
+// SDG 6.1 counts drinking water as "basic" when collecting it takes 30 minutes or less round trip, queueing included
+// (WHO/UNICEF JMP). 1 km straight line is used as a simple proxy for that threshold.
+const BASIC_KM = 1;
+function haversineKm(a, b, c, d){
+  const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2);
+  return 2 * R * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y));
+}
+const walkMin = km => Math.round(km / 4.5 * 60);  // walking at about 4.5 km/h
+const fmtKm = km => km < 1 ? Math.round(km * 1000) + ' m' : km < 10 ? km.toFixed(1) + ' km' : Math.round(km) + ' km';
+function showNearest(lat, lng, fromLabel, excludeKey){
+  const best = [];
+  for (const q of pts){
+    if (q.cons !== 'working' || q.key === excludeKey) continue;
+    if (Math.abs(q.lat - lat) > 8) continue;  // quick reject before the exact distance
+    const d = haversineKm(lat, lng, q.lat, q.lng);
+    if (best.length < 3 || d < best[best.length - 1].d){ best.push({q, d}); best.sort((x, y) => x.d - y.d); if (best.length > 3) best.pop(); }
+  }
+  if (VIEW[tab] !== 'vMap') setTab('status');
+  closePopup();
+  const card = $('#nearCard');
+  if (!best.length){ card.innerHTML = '<h4>No working water point found nearby <button aria-label="Close" data-nearclose>×</button></h4>'; card.style.display = 'block'; return; }
+  const d0 = best[0].d, ok = d0 <= BASIC_KM;
+  card.innerHTML = `<h4>Nearest working water <button aria-label="Close" data-nearclose>×</button></h4>
+    <div class="from">From ${esc(fromLabel)} · <span class="mono">${lat.toFixed(4)}, ${lng.toFixed(4)}</span></div>
+    <div class="verdict ${ok ? 'ok' : 'far'}">${ok
+      ? `About ${walkMin(d0 * 2)} min round trip on foot: within the 30-minute round trip that SDG 6.1 counts as basic access.`
+      : `About ${walkMin(d0 * 2)} min round trip on foot: beyond the 30-minute round trip that SDG 6.1 counts as basic access.`}</div>
+    ${best.map((b, i) => `<button class="nr" data-key="${esc(b.q.key)}"><span class="rank">${i + 1}</span>
+      <span class="t">${esc(title(b.q))}<small>${esc(place(b.q))}</small></span><b>${fmtKm(b.d)}<small>${walkMin(b.d)} min walk</small></b></button>`).join('')}
+    <div class="note">Straight-line distance to working points in WellWise's data (a sample, not every water point). Walking time assumes 4.5 km/h.</div>`;
+  card.style.display = 'block';
+  const src = map.getSource('near');
+  if (src) src.setData({type:'FeatureCollection', features:[
+    {type:'Feature', properties:{kind:'origin'}, geometry:{type:'Point', coordinates:[lng, lat]}},
+    ...best.map((b, i) => ({type:'Feature', properties:{kind:'line', rank:i}, geometry:{type:'LineString', coordinates:[[lng, lat], [b.q.lng, b.q.lat]]}}))]});
+  let w = lng, s = lat, e = lng, n = lat;
+  for (const b of best){ w = Math.min(w, b.q.lng); e = Math.max(e, b.q.lng); s = Math.min(s, b.q.lat); n = Math.max(n, b.q.lat); }
+  const wide = map.getContainer().clientWidth > 700;
+  map.fitBounds([[w, s], [e, n]], {padding: wide ? {top:90, bottom:60, left:370, right:70} : {top:40, bottom:40, left:30, right:30}, maxZoom:16, duration:1200});
+}
+function clearNearest(){ $('#nearCard').style.display = 'none'; map.getSource('near')?.setData({type:'FeatureCollection', features:[]}); }
+mapReady.then(() => {
+  map.addSource('near', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
+  map.addLayer({id:'near-line', type:'line', source:'near', filter:['==', ['get','kind'], 'line'],
+    paint:{'line-color':'#ffffff', 'line-width':['case', ['==', ['get','rank'], 0], 3, 1.6], 'line-dasharray':[2, 1.5], 'line-opacity':['case', ['==', ['get','rank'], 0], .95, .6]}}, 'pts');
+  map.addLayer({id:'near-origin', type:'circle', source:'near', filter:['==', ['get','kind'], 'origin'],
+    paint:{'circle-radius':7, 'circle-color':'#1b8fd1', 'circle-stroke-color':'#ffffff', 'circle-stroke-width':3}});
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-nearclose]')) { clearNearest(); return; }
+  const nr = e.target.closest('.nearcard .nr[data-key]'); if (nr) { const q = byKey.get(nr.dataset.key); if (q) showOnMap(q); return; }
+  const nb = e.target.closest('[data-near]'); if (nb) { const q = byKey.get(nb.dataset.near); if (q) showNearest(q.lat, q.lng, title(q), q.key); return; }
+  const qb = e.target.closest('[data-qr]'); if (qb) { const q = byKey.get(qb.dataset.qr); if (q) openQr(q); }
+});
+
+// ---------- QR sticker ----------
+const pointUrl = p => location.origin + location.pathname + '?p=' + encodeURIComponent(p.key);
+let qrUrl = '';
+function openQr(p){
+  qrUrl = pointUrl(p);
+  let svg = '';
+  try { const qr = qrcode(0, 'M'); qr.addData(qrUrl); qr.make(); svg = qr.createSvgTag({cellSize:4, margin:2, scalable:true}); }
+  catch(err) { svg = '<p>QR code could not be generated.</p>'; }
+  $('#sticker').innerHTML = `<div class="sb"><img src="logo.svg" alt=""><b>Well<span>Wise</span></b></div>
+    <h3>Is this water point working?</h3>
+    <p>Scan to report: working, broken or unsafe to drink</p>
+    <div class="qr">${svg}</div>
+    <div style="font-weight:600">${esc(title(p))}</div>
+    <p>${esc(place(p))}</p>
+    <div class="pid">${DB[p.db].pre}-${esc(p.id)} · ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</div>`;
+  $('#qrDlg').showModal();
+}
+$('#qrCopy').onclick = async () => { try { await navigator.clipboard.writeText(qrUrl); toast('Link copied.'); } catch(e) { prompt('Copy this link:', qrUrl); } };
+$('#qrPrint').onclick = () => window.print();
+
+// ---------- misc ----------
+$('#locateBtn').onclick = () => {
+  if (!navigator.geolocation) return toast('Location is not available in this browser.');
+  if (VIEW[tab] !== 'vMap') setTab('status');
+  navigator.geolocation.getCurrentPosition(pos => showNearest(pos.coords.latitude, pos.coords.longitude, 'your location'),
+    () => toast('Could not get your location.'), {timeout:8000});
+};
+$('#resetBtn').onclick = async () => {
+  if (!confirm('Remove your votes and any water points you added?')) return;
+  myVotes = {}; lsSet(LS_VOTES, {}); lsSet(LS_ADDED, []);
+  for (let i = pts.length - 1; i >= 0; i--) if (pts[i].db === 'user') { byKey.delete(pts[i].key); pts.splice(i, 1); }
+  for (const p of pts) p.cons = consensus(p);
+  update(false); toast('Your votes and points were cleared.');
+};
+$('#csvBtn').onclick = () => {
+  const cols = ['id','data_source','lat','lng','continent','country','region_or_city','district','source_type','recorded_status','last_checked','consensus','demo_votes_working_simulated','demo_votes_broken_simulated','demo_votes_unsafe_simulated','people_served'];
+  const rows = [cols];
+  for (const p of pts.filter(visible)){
+    const v = votes(p);
+    rows.push([`${DB[p.db].pre}-${p.id}`, DB[p.db].long, p.lat, p.lng, p.continent, p.country, p.adm1, p.adm2, p.source, p.survey, p.reported ?? '', p.cons, v.working, v.broken, v.unsafe, p.served ?? '']);
+  }
+  // neutralise spreadsheet formulas in free text (names come from OpenStreetMap and users); numbers stay numeric
+  const cell = x => { let s = String(x); if (typeof x === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g,'""')}"`; };
+  const csv = rows.map(r => r.map(cell).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = `wellwise-${(F.country || F.cont || 'world').toLowerCase().replace(/\W+/g,'-')}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+let tt;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2400); }
+
+// show the data immediately; the points are drawn onto the map as soon as the map style has loaded
+const start = (location.hash || '').slice(1);
+setTab(VIEW[start] ? start : 'status');
+update(false);
+$('#loading').remove();
+$('#voteStore').textContent = 'Your own votes stay in this browser.';
+mapReady.then(() => {
+  drawMarkers(); renderLegend();
+  const deep = new URLSearchParams(location.search).get('p'), dp = deep && byKey.get(deep);
+  if (dp) showOnMap(dp); else if (deep) toast('That water point is no longer in the data.');
+});
+})();
+</script>
+</body>
+</html>
