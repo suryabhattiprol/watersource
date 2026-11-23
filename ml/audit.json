@@ -1,0 +1,215 @@
+{
+  "n_rows": 9575,
+  "label_counts": {
+    "failed": 5647,
+    "working": 3928
+  },
+  "enrichment_match_rate_labeled": 1.0,
+  "thresholds": {
+    "max_single_feature_auc": 0.85,
+    "min_coverage": {
+      "pay": 0.2
+    },
+    "status_missingness_gap": 0.3
+  },
+  "final_features": [
+    "source_type",
+    "tech",
+    "management",
+    "pay",
+    "facility_type",
+    "install_year_missing",
+    "age_at_survey",
+    "log_served",
+    "is_urban",
+    "log_dist_primary",
+    "log_dist_secondary",
+    "log_dist_tertiary",
+    "log_dist_city",
+    "log_dist_town",
+    "log_local_pop",
+    "usage_cap"
+  ],
+  "dropped_features": {},
+  "per_feature": {
+    "source_type": {
+      "coverage": 1.0,
+      "missing_failed": 0.0,
+      "missing_working": 0.0,
+      "single_feature_spatial_auc": 0.4853
+    },
+    "tech": {
+      "coverage": 1.0,
+      "missing_failed": 0.0,
+      "missing_working": 0.0,
+      "single_feature_spatial_auc": 0.551
+    },
+    "management": {
+      "coverage": 0.4519,
+      "missing_failed": 0.5116,
+      "missing_working": 0.6006,
+      "single_feature_spatial_auc": 0.4546
+    },
+    "pay": {
+      "coverage": 0.2827,
+      "missing_failed": 0.7161,
+      "missing_working": 0.7189,
+      "single_feature_spatial_auc": 0.6519
+    },
+    "facility_type": {
+      "coverage": 1.0,
+      "missing_failed": 0.0,
+      "missing_working": 0.0,
+      "single_feature_spatial_auc": 0.5
+    },
+    "install_year_missing": {
+      "coverage": 1.0,
+      "missing_failed": 0.0,
+      "missing_working": 0.0,
+      "single_feature_spatial_auc": 0.4504
+    },
+    "age_at_survey": {
+      "coverage": 0.6003,
+      "missing_failed": 0.3991,
+      "missing_working": 0.4005,
+      "single_feature_spatial_auc": 0.4744
+    },
+    "log_served": {
+      "coverage": 0.9072,
+      "missing_failed": 0.0985,
+      "missing_working": 0.0848,
+      "single_feature_spatial_auc": 0.5504
+    },
+    "is_urban": {
+      "coverage": 1.0,
+      "missing_failed": 0.0,
+      "missing_working": 0.0,
+      "single_feature_spatial_auc": 0.5272
+    },
+    "log_dist_primary": {
+      "coverage": 1.0,
+      "missing_failed": 0.0,
+      "missing_working": 0.0,
+      "single_feature_spatial_auc": 0.4954
+    },
+    "log_dist_secondary": {
+      "coverage": 1.0,
+      "missing_failed": 0.0,
+      "missing_working": 0.0,
+      "single_feature_spatial_auc": 0.5142
+    },
+    "log_dist_tertiary": {
+      "coverage": 1.0,
+      "missing_failed": 0.0,
+      "missing_working": 0.0,
+      "single_feature_spatial_auc": 0.5242
+    },
+    "log_dist_city": {
+      "coverage": 0.9949,
+      "missing_failed": 0.0087,
+      "missing_working": 0.0,
+      "single_feature_spatial_auc": 0.4889
+    },
+    "log_dist_town": {
+      "coverage": 1.0,
+      "missing_failed": 0.0,
+      "missing_working": 0.0,
+      "single_feature_spatial_auc": 0.4539
+    },
+    "log_local_pop": {
+      "coverage": 0.9072,
+      "missing_failed": 0.0985,
+      "missing_working": 0.0848,
+      "single_feature_spatial_auc": 0.5667
+    },
+    "usage_cap": {
+      "coverage": 0.96,
+      "missing_failed": 0.0204,
+      "missing_working": 0.0682,
+      "single_feature_spatial_auc": 0.5542
+    }
+  },
+  "ablation_only_columns_single_feature_auc": {
+    "country_ablation_only": 0.8044,
+    "org_ablation_only": 0.9054
+  },
+  "label_counts_by_country": {
+    "Nigeria": {
+      "failed": 248,
+      "working": 489
+    },
+    "Uganda": {
+      "failed": 123,
+      "working": 472
+    },
+    "Tanzania": {
+      "failed": 400,
+      "working": 192
+    },
+    "Liberia": {
+      "failed": 209,
+      "working": 369
+    },
+    "Sierra Leone": {
+      "failed": 352,
+      "working": 191
+    },
+    "Eswatini": {
+      "failed": 514,
+      "working": 23
+    },
+    "Kenya": {
+      "failed": 341,
+      "working": 183
+    },
+    "Haiti": {
+      "failed": 524,
+      "working": 0
+    },
+    "Zimbabwe": {
+      "failed": 441,
+      "working": 78
+    },
+    "Rwanda": {
+      "failed": 203,
+      "working": 294
+    },
+    "Ethiopia": {
+      "failed": 488,
+      "working": 0
+    },
+    "Ghana": {
+      "failed": 480,
+      "working": 3
+    },
+    "Malawi": {
+      "failed": 39,
+      "working": 437
+    },
+    "Zambia": {
+      "failed": 324,
+      "working": 149
+    },
+    "Bangladesh": {
+      "failed": 469,
+      "working": 1
+    },
+    "India": {
+      "failed": 109,
+      "working": 351
+    },
+    "South Sudan": {
+      "failed": 174,
+      "working": 275
+    },
+    "Central African Republic": {
+      "failed": 12,
+      "working": 421
+    },
+    "Guatemala": {
+      "failed": 197,
+      "working": 0
+    }
+  },
+  "cv": "5-fold GroupKFold over floor(lat)_floor(lng) cells; HistGradientBoosting depth 3, 60 iterations"
+}
