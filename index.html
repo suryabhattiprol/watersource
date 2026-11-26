@@ -175,6 +175,7 @@ svg.plot .lbl{fill:var(--muted);font-family:"IBM Plex Sans",sans-serif;font-size
 .maplibregl-map{font:inherit}
 .maplibregl-popup-content{background:var(--panel);color:var(--ink);padding:0;border-radius:10px;box-shadow:var(--shadow);width:min(300px,calc(100vw - 56px))}
 .maplibregl-popup-tip{display:none}
+.maplibregl-popup-content{max-height:min(70vh,640px);overflow-y:auto}
 .maplibregl-popup-close-button{color:var(--muted);font-size:18px;right:6px;top:4px;border-radius:6px}
 .maplibregl-ctrl-scale{font-family:var(--mono);font-size:10.5px;background:rgba(255,255,255,.8)}
 .basectl{display:flex;flex-direction:column}
@@ -209,6 +210,79 @@ dl.meta dd{margin:0;font-family:var(--mono);font-size:11.5px;overflow-wrap:anywh
 .prose p,.prose li{margin:0}
 .prose ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
 
+
+/* failure risk (model estimate) */
+.est{display:inline-block;font-size:9.5px;line-height:1;font-weight:600;letter-spacing:.02em;text-transform:none;color:#0b4a47;background:#d9f3ee;border:1px solid #9bd9cd;border-radius:999px;padding:3px 7px;vertical-align:middle;white-space:nowrap}
+@media (prefers-color-scheme: dark){.est{color:#a8efe3;background:#0f3a35;border-color:#1f6a60}}
+.faint{color:var(--faint)}
+.rk{border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-top:10px;background:var(--panel-2)}
+.rkh{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rkv{display:flex;align-items:baseline;gap:8px;margin:4px 0 4px;font-size:12px;color:var(--muted)}
+.rkv b{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.rkv.na{font-weight:600;color:var(--ink);font-size:13px}
+.rk .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.rk .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c04d,#e8833a,#c2354a)}
+.rkw{font-size:11px;color:var(--muted);margin:8px 0 2px}
+ul.why{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:12px}
+ul.why .arr{display:inline-block;width:14px;font-size:10px}
+ul.why .arr.up{color:#c2354a}
+ul.why .arr.down{color:#009e73}
+ul.why .lo{color:var(--faint);font-family:var(--mono);font-size:10.5px}
+.rknote{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45}
+.conf{display:inline-block;font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);white-space:nowrap}
+.conf.fair{color:#00694e;border-color:#7fc9b2}.conf.weak{color:#8a5a00;border-color:#e4be6d}.conf.poor{color:#a13a00;border-color:#e39a6b}
+@media (prefers-color-scheme: dark){.conf.fair{color:#6fe0bd}.conf.weak{color:#f0c36a}.conf.poor{color:#ffa371}}
+details.wi{margin-top:8px;border-top:1px solid var(--line);padding-top:7px}
+details.wi summary{cursor:pointer;font-weight:600;font-size:12px}
+.wiform{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin:8px 0}
+.wiform label{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--muted)}
+.wiform input,.wiform select{padding:4px 6px;font-size:12px}
+.wiv{font-size:12px}.wiv b{font-family:var(--mono);font-size:19px}
+.wid{font-size:11px;color:var(--muted);margin-top:3px}
+.legend .ramp{height:9px;width:170px;border-radius:3px;margin-top:2px}
+.legend .rampl{display:flex;justify-content:space-between;width:170px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.legend .hol{width:7px;height:7px;border-radius:50%;border:1.5px solid #c9d1d6;display:inline-block;background:transparent;flex:none}
+.legend .lnote{font-size:10.5px;color:var(--faint)}
+.legend .est{margin-left:4px}
+.riskctl button.on{background:#0a3552;color:#fff}
+.callout{border:1px solid #e4be6d;background:color-mix(in srgb,#f2c04d 16%,var(--panel));border-radius:9px;padding:9px 12px;font-size:12.5px;max-width:900px}
+.callout.big{font-size:13.5px;border-width:2px}
+.callout p{margin:6px 0 0}
+.ctrls{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ctrls .fl2{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.ctrls select{width:auto}
+.ctrls .chk{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.ctrls .chk input{width:auto}
+.pnote{font-size:12px;color:var(--muted);flex:1 1 320px}
+.tw{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table.mt{border-collapse:collapse;width:100%;font-size:12px}
+table.mt th,table.mt td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mt thead th{background:var(--panel-2);color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+table.mt th[scope=row]{font-weight:500}
+table.mt td.num,table.mt th.num{text-align:right;font-family:var(--mono)}
+table.mt tr.ship th,table.mt tr.ship td{background:color-mix(in srgb,var(--focus) 12%,var(--panel))}
+table.mt tr.bad td,table.mt tr.bad th{color:var(--muted)}
+table.mt small{color:var(--faint);font-family:var(--mono);font-size:10.5px}
+table.mt .mv{font-family:var(--mono)}
+.barcell{width:90px}.barcell i{display:block;height:8px;background:var(--brand-2);border-radius:2px}
+.calwrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.calwrap .plot{width:340px;max-width:100%;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.calwrap .tw{flex:1 1 300px;min-width:0}
+.small{font-size:12px;color:var(--muted)}
+.prose{min-width:0;max-width:900px}
+.prose .demo-badge{margin-left:4px}
+@media (max-width:820px){
+  .legend.risk{display:flex;left:8px;top:8px;bottom:auto;padding:6px 8px;font-size:10.5px;max-width:calc(100% - 70px)}
+  .legend.risk .ramp,.legend.risk .rampl{width:130px}
+  .tbl.cards thead{display:none}
+  .tbl.cards,.tbl.cards tbody{display:block}
+  .tbl.cards tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:9px 10px;border-bottom:1px solid var(--line)}
+  .tbl.cards td{display:block;border:none;padding:1px 0;white-space:normal;text-align:left!important;overflow-wrap:anywhere}
+  .tbl.cards td::before{content:attr(data-l);display:block;font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+  .tbl.cards td:nth-child(2),.tbl.cards td:nth-child(3),.tbl.cards td:nth-child(8){grid-column:1 / -1}
+  .tblwrap{max-height:none}
+  .wiform{grid-template-columns:1fr 1fr}
+}
 dialog{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);width:min(520px,calc(100vw - 32px))}
 dialog::backdrop{background:rgba(5,15,20,.45)}
 .dlg{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
@@ -294,7 +368,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:
       <button class="tab" role="tab" data-tab="impact" aria-selected="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="10" r="3"/><circle cx="11" cy="6" r="4"/><circle cx="12.5" cy="13" r="1.5"/></svg>Population impact</button>
       <button class="tab" role="tab" data-tab="analytics" aria-selected="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14h12M4 11V7M8 11V3M12 11V8"/></svg>Analytics</button>
       <button class="tab" role="tab" data-tab="priority" aria-selected="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h7M3 12h4"/></svg>Repair priority</button>
-      <button class="tab" role="tab" data-tab="methods" aria-selected="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5h.01"/></svg>Methods</button>
+      <button class="tab" role="tab" data-tab="methods" aria-selected="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5h.01"/></svg>Methodology</button>
     </nav>
 
     <div class="view on mapview" id="vMap">
@@ -319,48 +393,23 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:
     </div>
 
     <div class="view page" id="vPriority">
-      <div><h1>Repair priority</h1><p class="lede">Broken or unsafe water points in the current selection, ranked by the number of people they serve. Click a column to sort; click a row to see it on the map. The vote counts are <span class="demo-badge">Demo data (simulated)</span>.</p></div>
-      <div class="tblwrap"><table class="tbl" id="pTbl"><thead><tr>
-        <th data-k="rank" class="num">#</th><th data-k="name">Water point</th><th data-k="place">Location</th><th data-k="cons">Status</th>
-        <th data-k="served" class="num" data-dir="desc">People served</th><th data-k="votes" class="num">Votes <span class="demo-badge">Demo data (simulated)</span></th><th data-k="age" class="num">Years since survey</th>
+      <div><h1>Repair priority</h1>
+        <p class="lede"><b>Screening aid, not a verdict; verify on site.</b> Water points are ranked by expected people affected: the model's estimated failure risk times the people the point serves. Click a row to open the point on the map.</p>
+        <div class="callout" id="pWarn"></div></div>
+      <div class="ctrls">
+        <label class="fl2">Scope<select id="pScope"><option value="view">Current map view</option><option value="country">Selected country</option></select></label>
+        <label class="chk"><input type="checkbox" id="pByRisk"> Sort by risk only</label>
+        <span class="pnote" id="pNote"></span>
+      </div>
+      <div class="tblwrap"><table class="tbl cards" id="pTbl"><thead><tr>
+        <th class="num">Rank</th><th>Water point</th><th>Place</th><th class="num">Risk</th><th>Confidence</th>
+        <th class="num">People served</th><th class="num">Expected people affected</th><th>Reported status</th>
       </tr></thead><tbody></tbody></table></div>
       <div class="row" style="justify-content:flex-start"><button class="btn sm" id="csvBtn">⇩ Export selection (CSV)</button><button class="btn sm" id="resetBtn">↺ Clear my votes and points</button></div>
     </div>
 
     <div class="view page" id="vMethods">
-      <div class="prose">
-        <h1>Methods and data</h1>
-        <p>Around 2 billion people still lack safely managed drinking water (WHO/UNICEF JMP, 2023). Many communities have a well or tap, but water points break down and can stay broken for months because the people who could fix them do not know which ones are down. WellWise combines open survey and map data with quick reports from the people who use each water point, so repair crews and local governments can see where to act first. It supports <b>SDG 6, target 6.1</b>: universal and equitable access to safe and affordable drinking water.</p>
-        <h2>Data sources</h2>
-        <ul>
-          <li><b>Surveyed rural water points (WPdx+).</b> The Water Point Data Exchange is the largest open dataset of rural water points (CC BY 4.0). WellWise uses a seeded sample of about 460 points per country across 19 countries, drawn from pages at random offsets across each country's records so no single survey batch dominates, plus extra points whose survey recorded a water quality problem. Each country's sampled functional rate was checked against its full WPdx rate. A second WPdx sample adds up to 40 points within 25 km of each of about 40 cities in these countries (for example Lagos, Kampala, Freetown, Port-au-Prince), spread across a grid.</li>
-          <li><b>Population centres worldwide (OpenStreetMap + GeoNames).</b> Every city with at least 500,000 people (about 1,200 cities), plus the largest city of every other country, from GeoNames (CC BY 4.0). Each city gets a number of water points that grows with the square root of its population (8 to 70), drawn from drinking fountains, public taps, water points and wells mapped in OpenStreetMap within a radius that grows with city size, and spread across a grid so that one neighbourhood does not dominate. This puts most points where most people live while still covering every country.</li>
-          <li><b>Additional city water points (OpenStreetMap).</b> Drinking fountains, public taps, water points and wells mapped in OpenStreetMap inside cities on every inhabited continent (ODbL), found with OpenStreetMap's Nominatim search. Cities in countries with low access to safely managed water get about 30 points each; major cities in high-income countries get a smaller number. Points are spread across a grid so one neighbourhood does not dominate.</li>
-          <li><b>Community reports.</b> Points and votes added by users. In this demo they are saved in the browser that made them.</li>
-        </ul>
-        <h2>Status classification</h2>
-        <ul>
-          <li>WPdx <i>Functional</i> (including "needs repair" and "not in use") counts as working; <i>Non-Functional</i>, dry season and abandoned count as broken; a survey note about polluted water or poor quality counts as unsafe to drink.</li>
-          <li>OpenStreetMap points tagged as not drinkable count as unsafe, points tagged broken or disused count as broken, and the rest are unknown until people vote.</li>
-          <li><b>Consensus status</b> is the class with the most votes once a point has at least 3 votes; otherwise the survey or map status is used. Ties fall back to that status.</li>
-        </ul>
-        <h2>Community votes in this demo <span class="demo-badge">Demo data (simulated)</span></h2>
-        <p>Baseline vote counts are <b>simulated</b>: seeded random counts that loosely agree with each point's survey status (for city points, they lean towards working in high-income countries). They show how the voting layer behaves with many users. Real votes are added on top and are saved only in your own browser (local storage); nothing is sent to a server. These simulated counts are never used by any risk model.</p>
-        <h2>Statistics</h2>
-        <ul>
-          <li><b>% functional</b> is the share of points whose consensus is working, among points with a known status. The 95% interval is a Wilson score interval.</li>
-          <li><b>People at affected points</b> sums the population served (from WPdx) at broken or unsafe points. City points have no population estimate and are not counted.</li>
-          <li><b>Population impact map:</b> circle area is proportional to the population served.</li>
-        </ul>
-        <h2>Limitations</h2>
-        <ul>
-          <li>Survey dates range over many years, so a survey status can be out of date. That is the gap community votes are meant to close.</li>
-          <li>The samples are not representative of national totals. Use the full WPdx dataset for official statistics.</li>
-          <li>OpenStreetMap coverage is uneven: some cities have thousands of mapped fountains and others only a few.</li>
-        </ul>
-        <h2>Basemaps</h2>
-        <p>The map is a flat satellite map rendered with MapLibre GL. Satellite imagery © Esri and its data partners (Maxar, Earthstar Geographics). Place names, roads and borders are drawn from OpenStreetMap data (OpenFreeMap, OpenMapTiles) in Noto Sans, in English where an English name exists. Imagery is drawn from zoom 16, which covers the whole world, with sharper zoom 17 to 19 imagery layered on top wherever it exists. The street map is drawn entirely from the same OpenStreetMap vector data (land, water, parks, buildings, roads and labels). All place names are shown in English: country names are standardised, and local-script names from OpenStreetMap fall back to the English city name or water source type.</p>
-      </div>
+      <div class="prose" id="mBody">Loading methodology…</div>
     </div>
   </div>
 </main>
@@ -396,6 +445,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1" crossorigin="anonymous"></script>
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
+<script src="js/scorer.js"></script>
 <script>
 (async () => {
 const STATUS = {
@@ -419,24 +469,28 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const getJSON = async u => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch(e) { return null; } };
 
 // ---------- data ----------
-const [wp, wpc, osm, osmg] = await Promise.all([getJSON('data/points.json'), getJSON('data/wpdx_cities.json'), getJSON('data/osm_points.json'), getJSON('data/osm_global.json')]);
+const [wp, wpc, osm, osmg, MODEL, MET] = await Promise.all([getJSON('data/points.json'), getJSON('data/wpdx_cities.json'), getJSON('data/osm_points.json'), getJSON('data/osm_global.json'), getJSON('data/model.json'), getJSON('data/metrics.json')]);
 if (!wp) { $('#loading').textContent = 'Could not load data/points.json'; return; }
 const pts = [], wpSeen = new Set();
 for (const file of [wp, wpc]) {
   if (!file) continue;
-  const T = file.tables;
+  const T = file.tables, ix = {};
+  file.fields.forEach((f, i) => { ix[f] = i; });   // read every column by name, never by position
+  const has = k => ix[k] !== undefined;
   for (const r of file.rows) {
-    if (wpSeen.has(r[0])) continue;
-    wpSeen.add(r[0]);
-    pts.push({db:'wpdx', id:r[0], lat:r[1], lng:r[2], cat:r[3], survey:T.survey[r[4]], country:T.country[r[5]], iso:T.iso[r[6]],
-      continent: CONT_BY_ISO[T.iso[r[6]]] || 'Africa', adm1:T.adm1[r[7]], adm2:T.adm2[r[8]], source:T.source[r[9]], tech:T.tech[r[10]],
-      installed:r[11], reported:r[12], served:r[13], org:T.org[r[14]], city: T.city ? T.city[r[15]] : null});
+    const g = k => r[ix[k]];
+    if (wpSeen.has(g('id'))) continue;
+    wpSeen.add(g('id'));
+    pts.push({db:'wpdx', id:g('id'), lat:g('lat'), lng:g('lng'), cat:g('cat'), survey:T.survey[g('survey')], country:T.country[g('country')], iso:T.iso[g('iso')],
+      continent: CONT_BY_ISO[T.iso[g('iso')]] || 'Africa', adm1:T.adm1[g('adm1')], adm2:T.adm2[g('adm2')], source:T.source[g('source')], tech:T.tech[g('tech')],
+      installed:g('installed'), reported:g('reported'), served:g('served'), org:T.org[g('org')], city: has('city') && T.city ? T.city[g('city')] : null,
+      risk: has('risk') && g('risk') != null ? g('risk') : null, why: has('why') ? g('why') : null});
   }
 }
 const osmSeen = new Set();
 for (const o of [...(osm?.raw || []), ...(osmg?.raw || [])]) if (!osmSeen.has(o.id) && osmSeen.add(o.id)) pts.push({db:'osm', id:o.id, lat:o.lat, lng:o.lng, cat:o.cat, survey:o.note, country:o.country, iso:o.iso,
   continent:o.continent, adm1:o.city, adm2:o.district || o.city, source:o.kind, tech:'Unknown', installed:null, reported:o.checked || null,
-  served:null, org:'OpenStreetMap contributors', name:o.name, tier:o.tier});
+  served:null, org:'OpenStreetMap contributors', name:o.name, tier:o.tier, risk:null, why:null});
 for (const a of lsGet(LS_ADDED, [])) pts.push(a);
 // English-only place names: one English name per country, and names in non-Latin scripts (OpenStreetMap often stores
 // local-language names) fall back to the English city name or source type
@@ -453,7 +507,7 @@ for (const p of pts){
   if (p.adm2 && !isLatin(p.adm2)) p.adm2 = p.adm1;
   if (p.name && !isLatin(p.name)) p.name = '';
 }
-for (const p of pts) p.key = p.db + ':' + p.id;
+for (const p of pts) { p.key = p.db + ':' + p.id; if (p.risk === undefined) { p.risk = null; p.why = null; } }
 const byKey = new Map(pts.map(p => [p.key, p]));
 
 // simulated community votes (seeded; loosely agree with survey / map status)
@@ -542,6 +596,7 @@ $('#allStatus').onclick = () => { F.status = new Set(ORDER); update(false); };
 let tab = 'status';
 const VIEW = {status:'vMap', impact:'vMap', analytics:'vAnalytics', priority:'vPriority', methods:'vMethods'};
 function setTab(t){
+  if (VIEW[tab] === 'vMap' && VIEW[t] !== 'vMap') snapView();
   tab = t;
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === VIEW[t]));
@@ -626,6 +681,7 @@ function applyTheme(){
   for (const id of ['v-country','v-city','v-town']) { P(id, 'text-color', t.text); P(id, 'text-halo-color', t.halo); P(id, 'text-halo-width', t.haloW); P(id, 'text-halo-blur', .3); P(id, 'text-opacity', t.textOp); }
   for (const id of ['v-state','v-village','v-neighbourhood','v-road-name']) { P(id, 'text-color', t.textMinor); P(id, 'text-halo-color', t.halo); P(id, 'text-halo-width', t.haloW); P(id, 'text-halo-blur', .3); P(id, 'text-opacity', t.minorTextOp); }
   for (const id of ['v-water','v-water-line']) { P(id, 'text-color', t.water); P(id, 'text-halo-color', t.halo); P(id, 'text-halo-width', mode === 'street' ? 1.2 : 1); }
+  setPtsStyle();   // keep the point colours (status or risk) in step with the base map; only reached once styleReady is true
 }
 const map = new maplibregl.Map({
   container:'map', center:[15, 15], zoom:1.6, minZoom:1, maxZoom:19, maxPitch:0, dragRotate:false, pitchWithRotate:false, touchPitch:false,
@@ -680,30 +736,56 @@ class BaseControl {
   onRemove(){ this.el.remove(); }
 }
 map.addControl(new BaseControl(), 'top-right');
+let showRisk = false;
+class RiskControl {
+  onAdd(){
+    const d = document.createElement('div');
+    d.className = 'maplibregl-ctrl maplibregl-ctrl-group basectl riskctl';
+    d.innerHTML = '<button id="riskBtn" aria-pressed="false" title="Colour points by the model\'s estimated chance of being non-functional (screening aid, not a verdict)">Failure risk</button>';
+    d.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      showRisk = !showRisk;
+      b.classList.toggle('on', showRisk); b.setAttribute('aria-pressed', showRisk);
+      if (styleReady) setPtsStyle();   // before the style has loaded, the load handler applies it
+      renderLegend();
+    });
+    return (this.el = d);
+  }
+  onRemove(){ this.el.remove(); }
+}
+if (MODEL && MET) map.addControl(new RiskControl(), 'top-right');
+const RISK_RAMP = ['interpolate', ['linear'], ['get','rk'], 0, '#f7e9a8', .25, '#f2c04d', .5, '#e8833a', .75, '#c2354a', 1, '#5b1a6e'];
+const RISK_CSS = 'linear-gradient(90deg,#f7e9a8,#f2c04d,#e8833a,#c2354a,#5b1a6e)';
 
 const radiusFor = p => p.served ? Math.min(34, 2.5 + Math.sqrt(p.served) * .32) : 2;
 const impactR = radiusFor;
 function setPtsStyle(){
   if (!map.getLayer('pts')) return;
-  const color = ['match', ['get','c'], 'working', STATUS.working.hex, 'broken', STATUS.broken.hex, 'unsafe', STATUS.unsafe.hex, STATUS.unknown.hex];
+  const unscored = ['<', ['get','rk'], 0];
+  const color = showRisk ? ['case', unscored, 'rgba(0,0,0,0)', RISK_RAMP]
+    : ['match', ['get','c'], 'working', STATUS.working.hex, 'broken', STATUS.broken.hex, 'unsafe', STATUS.unsafe.hex, STATUS.unknown.hex];
+  // unscored points (city map points) are drawn as small grey hollow dots in risk mode
+  const strokeC = showRisk ? ['case', unscored, '#c9d1d6', '#ffffff'] : '#ffffff';
   const P = tab === 'impact' ? {
     'circle-color': color,
-    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['max', 1.5, ['*', ['get','r'], .3]], 5, ['*', ['get','r'], .6], 10, ['get','r'], 16, ['*', ['get','r'], 1.6]],
-    'circle-opacity': ['case', ['>', ['get','s'], 0], .45, .2],
-    'circle-stroke-color': color, 'circle-stroke-width': 1, 'circle-stroke-opacity': .9
+    'circle-radius': showRisk ? ['interpolate', ['linear'], ['zoom'], 1, ['case', unscored, 2.2, ['max', 1.5, ['*', ['get','r'], .3]]], 5, ['case', unscored, 2.2, ['*', ['get','r'], .6]], 10, ['case', unscored, 2.2, ['get','r']], 16, ['case', unscored, 2.2, ['*', ['get','r'], 1.6]]]
+      : ['interpolate', ['linear'], ['zoom'], 1, ['max', 1.5, ['*', ['get','r'], .3]], 5, ['*', ['get','r'], .6], 10, ['get','r'], 16, ['*', ['get','r'], 1.6]],
+    'circle-opacity': ['case', ['>', ['get','s'], 0], .55, .3],
+    'circle-stroke-color': showRisk ? ['case', unscored, '#c9d1d6', color] : color, 'circle-stroke-width': 1, 'circle-stroke-opacity': .9
   } : {
     'circle-color': color,
-    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 2, 4, 3, 8, 4.5, 12, 6.5, 16, 9],
+    'circle-radius': showRisk ? ['interpolate', ['linear'], ['zoom'], 1, ['case', unscored, 1.4, 2], 4, ['case', unscored, 1.8, 3], 8, ['case', unscored, 2.4, 4.5], 12, ['case', unscored, 3, 6.5], 16, ['case', unscored, 4, 9]]
+      : ['interpolate', ['linear'], ['zoom'], 1, 2, 4, 3, 8, 4.5, 12, 6.5, 16, 9],
     'circle-opacity': .95,
-    'circle-stroke-color': '#ffffff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 1, .3, 6, 1, 12, 1.5], 'circle-stroke-opacity': .9
+    'circle-stroke-color': strokeC, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 1, .3, 6, 1, 12, 1.5], 'circle-stroke-opacity': .9
   };
   for (const [k, v] of Object.entries(P)) map.setPaintProperty('pts', k, v);
-  map.setLayoutProperty('pts', 'circle-sort-key', tab === 'impact' ? ['-', 0, ['get','r']] : 0);
+  map.setLayoutProperty('pts', 'circle-sort-key', tab === 'impact' ? ['-', 0, ['get','r']] : showRisk ? ['get','rk'] : 0);
 }
 function drawMarkers(){
   const src = map.getSource('pts'); if (!src) return;
   const features = [];
-  for (const p of pts) if (visible(p)) features.push({type:'Feature', geometry:{type:'Point', coordinates:[p.lng, p.lat]}, properties:{k:p.key, c:p.cons, r:radiusFor(p), s:p.served || 0}});
+  for (const p of pts) if (visible(p)) features.push({type:'Feature', geometry:{type:'Point', coordinates:[p.lng, p.lat]}, properties:{k:p.key, c:p.cons, r:radiusFor(p), s:p.served || 0, rk:p.risk ?? -1}});
   src.setData({type:'FeatureCollection', features});
   setPtsStyle();
 }
@@ -714,10 +796,14 @@ map.on('mouseleave', 'pts', () => { if (!adding && !nearing) map.getCanvas().sty
 
 function renderLegend(){
   const st = ORDER.map(k => `<div><span class="sw" style="background:${STATUS[k].hex}"></span>${STATUS[k].label}</div>`).join('');
+  const L = $('#legend');
+  L.classList.toggle('risk', showRisk);
+  const riskKey = `<b>Failure risk <span class="est">model estimate</span></b><div class="ramp" style="background:${RISK_CSS}"></div><div class="rampl"><span>0%</span><span>50%</span><span>100%</span></div>`
+    + `<div><span class="hol"></span>Not scored (not enough recorded attributes)</div><div class="lnote">Screening aid, not a verdict.</div>`;
   if (tab === 'impact'){
     const sz = n => { const d = impactR({served:n})*2; return `<span><i style="width:${d}px;height:${d}px"></i>${n >= 1000 ? n/1000 + 'k' : n}</span>`; };
-    $('#legend').innerHTML = `<b>People served</b><div class="sizes">${sz(100)}${sz(1000)}${sz(5000)}${sz(10000)}</div><b style="margin-top:6px">Consensus status</b>${st}`;
-  } else $('#legend').innerHTML = `<b>Consensus status</b>${st}`;
+    L.innerHTML = `<b>People served</b><div class="sizes">${sz(100)}${sz(1000)}${sz(5000)}${sz(10000)}</div>` + (showRisk ? `<div style="margin-top:6px"></div>${riskKey}` : `<b style="margin-top:6px">Consensus status</b>${st}`);
+  } else L.innerHTML = showRisk ? riskKey : `<b>Consensus status</b>${st}`;
 }
 
 // ---------- popup ----------
@@ -726,6 +812,103 @@ function wilson(k, n){
   const z = 1.96, ph = k/n, d = 1 + z*z/n, c = ph + z*z/(2*n), w = z*Math.sqrt(ph*(1-ph)/n + z*z/(4*n*n));
   return [Math.max(0,(c-w)/d), Math.min(1,(c+w)/d)];
 }
+
+// ---------- failure risk (model estimate) ----------
+const scorer = (MODEL && window.WellWiseScorer) ? WellWiseScorer.create(MODEL) : null;
+const CAL = MET?.calibration?.[MET.shippedModel]?.bins || [];
+const pc = x => Math.round(x * 100) + '%';
+const f2 = x => Number(x).toFixed(2);
+const calIdx = r => Math.min(CAL.length - 1, Math.max(0, Math.floor(r * CAL.length)));
+function bandOf(r){
+  if (!CAL.length) return null;
+  const i = calIdx(r), b = CAL[i], gap = Math.abs(b.observed_failure_rate - b.mean_pred);
+  const [lo, hi] = wilson(Math.round(b.observed_failure_rate * b.n), b.n);
+  const label = b.n < 50 || (gap > .07 && gap <= .15) ? 'Weak' : gap <= .07 ? 'Fair' : 'Poor';
+  return {b, i, gap, lo, hi, label, range:`${i * 10}% to ${(i + 1) * 10}%`};
+}
+function modestLine(){
+  const q = MET.models[MET.shippedModel];
+  return `Overall this model is modest: pooled spatial AUC ${f2(q.spatial.auc)} (95% CI ${f2(q.spatial.auc_ci95[0])} to ${f2(q.spatial.auc_ci95[1])}; 0.50 is a coin flip), and it does not transfer well to new countries (mean per-country leave-one-country-out AUC ${f2(q.loco.macro_mean_per_country_auc)}). Screening aid, not a verdict; verify on site.`;
+}
+function confNote(p){
+  const bd = bandOf(p.risk);
+  const how = p.survey === 'Others'
+    ? 'Model estimate. This point\'s survey status was not a clear working or non-working label, so it was not used in training.'
+    : `Out-of-fold estimate: the model never saw this point, or any point in its ${MET.dataset.grid_cell_size_degrees} degree grid cell (about 110 km), when it produced this number.`;
+  const band = bd ? ` In the ${bd.range} score band, ${pc(bd.b.observed_failure_rate)} of ${fmt(bd.b.n)} comparable out-of-fold predictions were actually reported non-functional (95% CI ${pc(bd.lo)} to ${pc(bd.hi)}; the model predicted ${pc(bd.b.mean_pred)}). Calibration reliability here: <b>${bd.label}</b>.` : '';
+  return `${how}${band} ${modestLine()}`;
+}
+const STRENGTH = c => Math.abs(c) >= .6 ? 'strongly' : Math.abs(c) >= .25 ? 'moderately' : 'slightly';
+function factorValue(f, p){
+  if (f === 'source_type') return p.source ? ` (${esc(p.source)})` : '';
+  if (f === 'tech') return p.tech && p.tech !== 'Unknown' ? ` (${esc(p.tech)})` : ' (not recorded)';
+  if (f === 'age_at_survey') return p.installed ? ` (installed ${p.installed})` : '';
+  if (f === 'log_served') return p.served != null ? ` (${fmt(p.served)} people)` : '';
+  return '';
+}
+function whyHtml(p){
+  if (!p.why || !MODEL) return '';
+  return '<ul class="why">' + p.why.slice(0, 3).map(([fi, c]) => {
+    const up = c > 0, name = MODEL.featureLabels[fi] || MODEL.features[fi];
+    return `<li><span class="arr ${up ? 'up' : 'down'}" aria-hidden="true">${up ? '▲' : '▼'}</span> <b>${esc(name)}</b>${factorValue(MODEL.features[fi], p)} ${STRENGTH(c)} ${up ? 'raises' : 'lowers'} the estimated risk <span class="lo" title="contribution in log-odds">(${c > 0 ? '+' : ''}${c.toFixed(2)})</span></li>`;
+  }).join('') + '</ul>';
+}
+// What-if: re-score from the few attributes the app holds; everything else uses the training-set typical value
+const inp = f => MODEL.inputs.find(i => i.feature === f);
+function allowedOr(f, v){
+  const a = inp(f).allowed.map(x => x.value);
+  return a.includes(v) ? v : a.includes('__other__') ? '__other__' : a.includes('Unknown') ? 'Unknown' : inp(f).default;
+}
+const wiDefaults = p => ({year:p.installed, tech:allowedOr('tech', p.tech), management:'__missing__', served:p.served, source:allowedOr('source_type', p.source)});
+function wiScore(p, v){
+  const x = {};
+  for (const i of MODEL.inputs) x[i.feature] = i.type === 'select' && i.default === '__missing__' ? null : i.default;
+  x.source_type = v.source; x.tech = v.tech; x.management = v.management === '__missing__' ? null : v.management;
+  const yr = Number.isFinite(v.year) ? v.year : null, sy = p.reported ? +String(p.reported).slice(0, 4) : 2020;
+  if (yr !== null && yr >= 1900) { x.age_at_survey = Math.min(60, Math.max(0, sy - yr)); x.install_year_missing = 0; } else { x.age_at_survey = null; x.install_year_missing = 1; }
+  x.log_served = Number.isFinite(v.served) && v.served >= 0 ? Math.log1p(v.served) : null;
+  return scorer.score(x, false).risk;
+}
+function wiRead(form){
+  const g = n => form.elements[n].value;
+  return {year:g('year') === '' ? null : parseInt(g('year'), 10), tech:g('tech'), management:g('management'), served:g('served') === '' ? null : parseFloat(g('served')), source:form.dataset.source};
+}
+const wiOut = (p, v) => {
+  const base = wiScore(p, wiDefaults(p)), now = wiScore(p, v), d = (now - base) * 100;
+  return `<div class="wiv"><b data-wi="pct">${pc(now)}</b> estimated failure risk with these values</div>`
+    + `<div class="wid">${Math.abs(d) < .5 ? 'Same as' : (d > 0 ? '+' : '') + d.toFixed(1) + ' points versus'} the re-score from the recorded values (${pc(base)}). This re-score only sees the fields above; attributes the app does not hold (payment arrangement, distances, local population and others) are set to typical training values, so it can differ from the map score of ${pc(p.risk)}.</div>`;
+};
+function whatIfHtml(p){
+  if (!scorer) return '';
+  const d = wiDefaults(p);
+  const sel = (f, name, val) => `<select name="${name}">` + inp(f).allowed.map(a => `<option value="${esc(a.value)}"${a.value === val ? ' selected' : ''}>${esc(a.label)}</option>`).join('') + '</select>';
+  return `<details class="wi"><summary>What if? Try different attributes <span class="est">model estimate</span></summary>
+    <form class="wiform" data-key="${esc(p.key)}" data-source="${esc(d.source)}" onsubmit="return false">
+      <label>Install year<input name="year" type="number" min="1900" max="2026" step="1" value="${d.year ?? ''}" placeholder="unknown"></label>
+      <label>Pump technology${sel('tech', 'tech', d.tech)}</label>
+      <label>Who manages it${sel('management', 'management', d.management)}</label>
+      <label>People served<input name="served" type="number" min="0" step="1" value="${d.served ?? ''}" placeholder="unknown"></label>
+    </form>
+    <div class="wiout" aria-live="polite">${wiOut(p, d)}</div>
+    <div class="vnote">Model estimate from a modest screening model, not a prediction for this specific water point.</div></details>`;
+}
+function riskBlock(p){
+  if (!MODEL || !MET) return '';
+  if (p.risk == null) return `<div class="rk"><div class="rkh">Estimated failure risk <span class="est">model estimate</span></div>
+    <div class="rkv na">Not scored: not enough recorded attributes</div>
+    <div class="rknote">The model needs survey attributes (who manages the point, payment arrangement, technology, age, people served) that this point does not have, so any score would be a guess. Not being scored does not mean the point is fine.</div></div>`;
+  const bd = bandOf(p.risk);
+  return `<div class="rk"><div class="rkh">Estimated failure risk <span class="est">model estimate</span></div>
+    <div class="rkv"><b id="rkPct">${pc(p.risk)}</b><span>chance reported non-functional${bd ? ` <span class="conf ${bd.label.toLowerCase()}" title="Reliability of this score band in out-of-fold testing">${bd.label} confidence</span>` : ''}</span></div>
+    <div class="bar"><i style="width:${p.risk * 100}%"></i></div>
+    <div class="rkw">Top factors, compared with the average water point</div>${whyHtml(p)}
+    <div class="rknote">${confNote(p)}</div>${whatIfHtml(p)}</div>`;
+}
+document.addEventListener('input', e => {
+  const f = e.target.closest('.wiform'); if (!f) return;
+  const p = byKey.get(f.dataset.key); if (!p || !scorer) return;
+  f.parentElement.querySelector('.wiout').innerHTML = wiOut(p, wiRead(f));
+});
 const title = p => p.name || p.source;
 const place = p => (p.city ? `Greater ${p.city} · ` : '') + [p.adm2 !== p.adm1 ? p.adm2 : '', p.adm1, p.country].filter(x => x && x !== 'Unknown').join(', ');
 function popupHtml(p){
@@ -741,14 +924,15 @@ function popupHtml(p){
     <h3>${esc(title(p))}</h3>
     <div class="loc">${esc(place(p))}</div>
     <div class="cons"><span class="sw" style="background:${STATUS[p.cons].hex}"></span>${STATUS[p.cons].label} <small>· consensus, ${basis}</small></div>
+    ${riskBlock(p)}
     <div class="vt">
       <div class="vh"><span>Community votes <span class="demo-badge">Demo data (simulated)</span></span><span class="mono">n = ${n}</span></div>
       ${rows}
       <div class="vnote">${mine ? 'Your vote is highlighted. Tap another option to change it.' : 'Tap a row to cast your vote.'} Counts other than yours are simulated (demo data).</div>
     </div>
     <dl class="meta">
-      <dt>${p.db === 'wpdx' ? 'Survey status' : 'Recorded status'}</dt><dd>${esc(p.survey)}</dd>
-      <dt>Last checked</dt><dd>${p.reported ? esc(p.reported) : 'n/a'}</dd>
+      <dt>${p.db === 'wpdx' ? 'Reported status' : 'Recorded status'}</dt><dd>${esc(p.survey)}</dd>
+      <dt>Survey date</dt><dd>${p.reported ? esc(p.reported) : 'n/a'}</dd>
       <dt>Source type</dt><dd>${esc(p.source)}${p.tech && p.tech !== 'Unknown' ? ' · ' + esc(p.tech) : ''}</dd>
       ${p.installed ? `<dt>Installed</dt><dd>${p.installed}</dd>` : ''}
       <dt>People served</dt><dd>${p.served != null ? fmt(p.served) : 'not estimated'}</dd>
@@ -851,33 +1035,183 @@ $('#aGeo').addEventListener('click', e => {
   if (!F.country) setCountry(k); else if (!F.adm1) setAdm1(k); else { F.adm2 = k; $('#fAdm2').value = k; update(true); }
 });
 
-// ---------- priority table ----------
-let sortK = 'served', sortDir = -1, prioRows = [];
-const yrs = p => p.reported ? (Date.now() - Date.parse(p.reported)) / 3.156e10 : null;
+// ---------- priority list (model estimate) ----------
+let prioScope = null, prioByRisk = false, viewBox = null;
+const snapView = () => { try { const bb = map.getBounds(); viewBox = {w:bb.getWest(), e:bb.getEast(), s:bb.getSouth(), n:bb.getNorth()}; } catch(e) {} };
+const inView = p => {
+  if (!viewBox) return true;
+  const v = viewBox; if (p.lat < v.s || p.lat > v.n) return false;
+  return v.e - v.w >= 360 || (((p.lng - v.w) % 360) + 360) % 360 <= v.e - v.w;
+};
+let prioRows = [];
 function renderPriority(){
-  prioRows = pts.filter(p => visible(p) && (p.cons === 'broken' || p.cons === 'unsafe')).map(p => {
-    const v = votes(p);
-    return {p, name:title(p), place:place(p), cons:p.cons, served:p.served ?? -1, votes:vtotal(v), age:yrs(p) ?? -1};
-  });
-  prioRows.sort((a,b) => b.served - a.served).forEach((r, i) => r.rank = i + 1);
-  prioRows.sort((a,b) => { const x = a[sortK], y = b[sortK]; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sortDir; });
-  const show = prioRows.slice(0, 200);
-  $('#pTbl tbody').innerHTML = show.length ? show.map(r => `<tr data-key="${esc(r.p.key)}">
-    <td class="num">${r.rank}</td><td>${esc(r.name)}</td><td>${esc(r.place)}</td>
-    <td><span class="sw" style="background:${STATUS[r.cons].hex};margin-right:6px"></span>${STATUS[r.cons].label}</td>
-    <td class="num">${r.served >= 0 ? fmt(r.served) : 'n/a'}</td><td class="num">${r.votes}</td><td class="num">${r.age >= 0 ? r.age.toFixed(1) : 'n/a'}</td></tr>`).join('')
-    + (prioRows.length > 200 ? `<tr><td colspan="7" style="color:var(--muted)">Showing 200 of ${fmt(prioRows.length)}. Narrow the location filter or export CSV for the full list.</td></tr>` : '')
-    : `<tr><td colspan="7" style="color:var(--muted)">No broken or unsafe points in this selection.</td></tr>`;
-  document.querySelectorAll('#pTbl th').forEach(th => th.dataset.dir = th.dataset.k === sortK ? (sortDir > 0 ? 'asc' : 'desc') : '');
+  if (!MET) { $('#pNote').textContent = 'Model data did not load.'; return; }
+  $('#pWarn').innerHTML = `<b>Read with care.</b> ${esc(modestLine())} Not being ranked here does not mean a point is fine, and a low score is not a reason to withhold repairs from a community.`;
+  const hasC = !!F.country;
+  let scope = prioScope ?? (hasC ? 'country' : 'view'); if (scope === 'country' && !hasC) scope = 'view';
+  $('#pScope').value = scope; $('#pScope').querySelector('option[value=country]').disabled = !hasC;
+  $('#pByRisk').checked = prioByRisk;
+  const base = pts.filter(p => inLoc(p) && (scope === 'country' || inView(p)));
+  prioRows = base.filter(p => p.risk != null).map(p => ({p, risk:p.risk, served:p.served, exp:p.risk * (p.served || 0)}));
+  prioRows.sort(prioByRisk ? (a, b) => b.risk - a.risk || b.exp - a.exp : (a, b) => b.exp - a.exp || b.risk - a.risk);
+  const show = prioRows.slice(0, 50), unscored = base.length - prioRows.length;
+  const scopeText = scope === 'country' ? 'in ' + esc(F.country) : 'in the current map view';
+  $('#pNote').innerHTML = `Top ${show.length} of ${fmt(prioRows.length)} scored points ${scopeText}, ranked by ${prioByRisk ? 'estimated risk' : 'expected people affected (risk x people served)'}. ${fmt(unscored)} points here are not scored (not enough recorded attributes) and are not ranked.`;
+  $('#pTbl tbody').innerHTML = show.length ? show.map((r, i) => {
+    const bd = bandOf(r.risk), p = r.p;
+    const tip = bd ? `In out-of-fold testing, ${pc(bd.b.observed_failure_rate)} of ${fmt(bd.b.n)} points scored ${bd.range} were reported non-functional (95% CI ${pc(bd.lo)} to ${pc(bd.hi)})` : '';
+    return `<tr data-key="${esc(p.key)}" tabindex="0">
+    <td class="num" data-l="Rank">${i + 1}</td><td data-l="Water point">${esc(title(p))}</td><td data-l="Place">${esc(place(p))}</td>
+    <td class="num" data-l="Risk"><b>${pc(r.risk)}</b></td>
+    <td data-l="Confidence"><span class="conf ${bd ? bd.label.toLowerCase() : ''}" title="${esc(tip)}">${bd ? bd.label : 'n/a'}</span></td>
+    <td class="num" data-l="People served">${r.served != null ? fmt(r.served) : 'n/a'}</td>
+    <td class="num" data-l="Expected people affected">${r.served ? fmt(Math.round(r.exp)) : 'n/a'}</td>
+    <td data-l="Reported status">${esc(p.survey)}${p.reported ? ` <span class="faint">(${esc(p.reported)})</span>` : ''}</td></tr>`;
+  }).join('') : `<tr><td colspan="8" style="color:var(--muted)">No scored points in this scope. Zoom the map out, pick a country, or switch the scope.</td></tr>`;
 }
-$('#pTbl thead').addEventListener('click', e => {
-  const th = e.target.closest('th'); if (!th) return;
-  const k = th.dataset.k; if (sortK === k) sortDir = -sortDir; else { sortK = k; sortDir = ['name','place','cons','rank'].includes(k) ? 1 : -1; }
-  renderPriority();
-});
-$('#pTbl tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-key]'); if (tr) showOnMap(byKey.get(tr.dataset.key)); });
+$('#pScope').onchange = e => { prioScope = e.target.value; renderPriority(); };
+$('#pByRisk').onchange = e => { prioByRisk = e.target.checked; renderPriority(); };
+const openRow = tr => { if (tr && tr.dataset.key) showOnMap(byKey.get(tr.dataset.key)); };
+$('#pTbl tbody').addEventListener('click', e => openRow(e.target.closest('tr[data-key]')));
+$('#pTbl tbody').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRow(e.target.closest('tr[data-key]')); } });
 
-function renderTab(){ if (tab === 'analytics') renderAnalytics(); else if (tab === 'priority') renderPriority(); }
+
+// ---------- methodology and limitations (every number is read from data/metrics.json at runtime) ----------
+let methodsBuilt = false;
+function renderMethods(){
+  if (methodsBuilt) return;
+  const el = $('#mBody');
+  if (!MET) { el.innerHTML = '<h1>Methodology and limitations</h1><p>Could not load data/metrics.json, so no model results can be shown. The risk layer, priority list and risk panels are switched off.</p>'; return; }
+  methodsBuilt = true;
+  const m = MET, sm = m.shippedModel, ds = m.dataset, q = m.models[sm];
+  const get = path => path.split('.').reduce((a, k) => a == null ? a : a[k], m);
+  // every metric is wrapped in a span carrying its path in metrics.json, so the page can be audited against the file
+  const n = (path, d = 3, scale = 1, suf = '') => { const v = get(path); return v == null ? '<span class="mv">n/a</span>' : `<span class="mv" data-path="${path}" data-d="${d}" data-scale="${scale}">${(v * scale).toFixed(d)}</span>${suf}`; };
+  const ci = (path, d = 3) => `${n(path + '.0', d)} to ${n(path + '.1', d)}`;
+  const tw = h => `<div class="tw">${h}</div>`;
+  const MODELS = [['majority', 'Majority class (always guess the most common outcome)'], ['age_only_logistic', 'Age-only logistic regression'], ['logistic', 'Logistic regression, all features'], ['lightgbm', 'LightGBM, all features']];
+  const modelRows = MODELS.map(([k, nm]) => `<tr${k === sm ? ' class="ship"' : ''}><th scope="row">${nm}${k === sm ? ' <span class="est">shipped</span>' : ''}</th>
+    <td>${n(`models.${k}.spatial.auc`)} <small>(${ci(`models.${k}.spatial.auc_ci95`)})</small></td>
+    <td>${n(`models.${k}.spatial.pr_auc`)} <small>(${ci(`models.${k}.spatial.pr_auc_ci95`)})</small></td>
+    <td>${n(`models.${k}.spatial.brier`)} <small>(${ci(`models.${k}.spatial.brier_ci95`)})</small></td>
+    <td>${n(`models.${k}.loco.auc`)} <small>(${ci(`models.${k}.loco.auc_ci95`)})</small></td>
+    <td>${n(`models.${k}.loco.macro_mean_per_country_auc`)} <small>(${n(`models.${k}.loco.n_countries_with_auc`, 0)} countries)</small></td></tr>`).join('');
+  const hp = m.protocol.hyperparameters.lightgbm;
+  const hpList = ['n_estimators', 'learning_rate', 'num_leaves', 'min_child_samples', 'subsample', 'colsample_bytree', 'reg_lambda']
+    .filter(k => hp[k] !== undefined).map(k => `${k} = <span class="mv" data-path="protocol.hyperparameters.lightgbm.${k}" data-d="raw">${hp[k]}</span>`).join(', ');
+
+  // calibration (reliability) plot, drawn from the bins
+  const bins = m.calibration[sm].bins, W = 340, H = 340, L = 46, B = 44, T = 14, R = 14, iw = W - L - R, ih = H - T - B;
+  const X = v => L + iw * v, Y = v => T + ih * (1 - v), maxN = Math.max(...bins.map(b => b.n));
+  let svg = `<svg class="plot calplot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calibration plot: observed share reported non-functional against predicted risk, by score band">`;
+  for (const t of [0, .25, .5, .75, 1]) svg += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><line y1="${T}" y2="${T + ih}" x1="${X(t)}" x2="${X(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(t) + 3}" text-anchor="end">${t * 100}%</text><text x="${X(t)}" y="${H - B + 14}" text-anchor="middle">${t * 100}%</text>`;
+  svg += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="var(--faint)" stroke-dasharray="4 4"/><text x="${X(.62)}" y="${Y(.7)}" transform="rotate(-45 ${X(.62)} ${Y(.7)})" class="lbl">perfect calibration</text>`;
+  svg += `<polyline fill="none" stroke="var(--brand-2)" stroke-width="1.5" points="${bins.map(b => `${X(b.mean_pred)},${Y(b.observed_failure_rate)}`).join(' ')}"/>`;
+  for (const b of bins) svg += `<circle cx="${X(b.mean_pred)}" cy="${Y(b.observed_failure_rate)}" r="${(3 + 8 * Math.sqrt(b.n / maxN)).toFixed(1)}" fill="var(--brand-2)" fill-opacity=".45" stroke="var(--brand)"><title>Score band ${b.bin}: predicted ${(b.mean_pred * 100).toFixed(1)}%, observed ${(b.observed_failure_rate * 100).toFixed(1)}% reported non-functional (n = ${b.n})</title></circle>`;
+  svg += `<text x="${L + iw / 2}" y="${H - 6}" text-anchor="middle" class="lbl">Predicted failure risk (calibrated, out-of-fold)</text><text transform="rotate(-90 12 ${T + ih / 2})" x="12" y="${T + ih / 2}" text-anchor="middle" class="lbl">Observed share reported non-functional</text></svg>`;
+  const binRows = bins.map((b, i) => `<tr><td>${b.bin}</td><td class="num">${n(`calibration.${sm}.bins.${i}.n`, 0)}</td><td class="num">${n(`calibration.${sm}.bins.${i}.mean_pred`, 3, 100, '%')}</td><td class="num">${n(`calibration.${sm}.bins.${i}.observed_failure_rate`, 3, 100, '%')}</td></tr>`).join('');
+
+  const pcRows = m.perCountry[sm].map((c, i) => { const b = `perCountry.${sm}.${i}`; return `<tr><th scope="row">${esc(c.country)}</th><td class="num">${n(b + '.n', 0)}</td><td class="num">${n(b + '.failure_rate', 1, 100, '%')}</td><td class="num">${n(b + '.mean_predicted_risk', 3, 100, '%')}</td><td class="num">${n(b + '.auc', 3)}</td><td class="num">${n(b + '.loco_auc', 3)}</td></tr>`; }).join('');
+  const imp = m.importance[sm], maxImp = Math.max(...imp.map(r => Math.abs(r.permutation_auc_drop)), .0001);
+  const impRows = imp.map((r, i) => { const b = `importance.${sm}.${i}`; return `<tr><th scope="row">${esc(r.label)}</th><td class="num">${n(b + '.permutation_auc_drop', 3)} <small>(±${n(b + '.permutation_auc_drop_sd_over_folds', 3)})</small></td><td class="barcell"><i style="width:${Math.max(0, r.permutation_auc_drop) / maxImp * 100}%"></i></td><td class="num">${n(b + '.mean_abs_contribution_logodds', 3)}</td></tr>`; }).join('');
+  const ablRows = Object.entries(m.ablation).map(([k, v]) => `<tr class="${k.startsWith('ABLATION') ? 'bad' : ''}"><th scope="row">${k.startsWith('ABLATION') ? 'Shortcut ablation' : 'Random-split contrast'}</th><td>${k.includes('lightgbm') ? 'LightGBM' : 'Logistic'}</td><td>${esc(v.features)}</td><td>${esc(v.split)}</td><td>${n(`ablation.${k}.auc`)} <small>(${ci(`ablation.${k}.auc_ci95`)})</small></td></tr>`).join('');
+  const shortcut = m.ablation.ABLATION_country_and_publisher_lightgbm_spatial.auc - q.spatial.auc, leak = m.ablation.CONTRAST_random_split_lightgbm_main_features.auc - q.spatial.auc;
+  const allBroken = m.perCountry[sm].filter(c => c.failure_rate >= .98);
+  const sd = m.shippingDecision;
+
+  el.innerHTML = `
+    <h1>Methodology and limitations</h1>
+    <div class="callout big"><b>A modest screening aid, not a verdict.</b>
+      <p>${esc(m.headline)}</p>
+      <p>Plain version: the shipped model separates failed from working water points only modestly (pooled spatial AUC ${n('models.' + sm + '.spatial.auc')}, 95% CI ${ci('models.' + sm + '.spatial.auc_ci95')}; 0.500 is a coin flip, and the interval is wide). It does <b>not</b> transfer well to new countries: under leave-one-country-out the mean per-country AUC is ${n('models.' + sm + '.loco.macro_mean_per_country_auc')}, near chance. Use it to decide where to look first, then verify on site. Do not use it alone to decide who gets or loses service.</p></div>
+
+    <p>Around 2 billion people still lack safely managed drinking water (WHO/UNICEF JMP, 2023). Many communities have a well or tap, but water points break down and can stay broken for months because the people who could fix them do not know which ones are down. WellWise combines open survey and map data with quick reports from the people who use each water point, plus a small risk model that flags which surveyed points look more likely to be non-functional, so repair crews and local governments can decide where to look first. It supports <b>SDG 6, target 6.1</b>: universal and equitable access to safe and affordable drinking water.</p>
+
+    <h2>Data sources</h2>
+        <ul>
+          <li><b>Surveyed rural water points (WPdx+).</b> The Water Point Data Exchange is the largest open dataset of rural water points (CC BY 4.0). WellWise uses a seeded sample of about 460 points per country across ${ds.n_countries} countries, drawn from pages at random offsets across each country's records so no single survey batch dominates, plus extra points whose survey recorded a water quality problem. Each country's sampled functional rate was checked against its full WPdx rate. A second WPdx sample adds up to 40 points within 25 km of each of about 40 cities in these countries (for example Lagos, Kampala, Freetown, Port-au-Prince), spread across a grid.</li>
+          <li><b>Population centres worldwide (OpenStreetMap + GeoNames).</b> Every city with at least 500,000 people (about 1,200 cities), plus the largest city of every other country, from GeoNames (CC BY 4.0). Each city gets a number of water points that grows with the square root of its population (8 to 70), drawn from drinking fountains, public taps, water points and wells mapped in OpenStreetMap within a radius that grows with city size, and spread across a grid so that one neighbourhood does not dominate. This puts most points where most people live while still covering every country.</li>
+          <li><b>Additional city water points (OpenStreetMap).</b> Drinking fountains, public taps, water points and wells mapped in OpenStreetMap inside cities on every inhabited continent (ODbL), found with OpenStreetMap's Nominatim search. Cities in countries with low access to safely managed water get about 30 points each; major cities in high-income countries get a smaller number. Points are spread across a grid so one neighbourhood does not dominate.</li>
+          <li><b>Community reports.</b> Points and votes added by users. In this demo they are saved in the browser that made them.</li>
+        </ul>
+        
+    <h2>Status classification</h2>
+        <ul>
+          <li>WPdx <i>Functional</i> (including "needs repair" and "not in use") counts as working; <i>Non-Functional</i>, dry season and abandoned count as broken; a survey note about polluted water or poor quality counts as unsafe to drink.</li>
+          <li>OpenStreetMap points tagged as not drinkable count as unsafe, points tagged broken or disused count as broken, and the rest are unknown until people vote.</li>
+          <li><b>Consensus status</b> is the class with the most votes once a point has at least 3 votes; otherwise the survey or map status is used. Ties fall back to that status.</li>
+        </ul>
+        
+    <h2>Label definition</h2>
+    <p>The model predicts the survey status of a surveyed rural water point (WPdx+): <b>${esc(ds.label)}</b>. Training used ${n('dataset.n_rows', 0)} labelled points in ${n('dataset.n_countries', 0)} countries and ${n('dataset.n_grid_cells', 0)} grid cells: ${n('dataset.n_failed', 0)} non-functional and ${n('dataset.n_working', 0)} functional (${n('dataset.failure_rate', 1, 100, '%')} non-functional). A status is one visit by one surveyor, not a long-run failure record.</p>
+
+    <h2>Features used</h2>
+    <p>${ds.features.length} attributes recorded for each point: ${ds.features.map(f => esc(m.featureLabels[f] || f)).join('; ')}. The leakage audit checked missingness by class and single-feature spatial AUC and dropped nothing. Deliberately excluded: country, region and district names, the survey publisher, the survey date, coordinates, and any column derived from the status itself. Country and publisher are used only in the labelled shortcut ablation below. Community votes are demo data and are never a model input. ${m.caveats.filter(c => /payment/i.test(c)).map(esc).join(' ')}</p>
+
+    <h2>How the model was tested</h2>
+    <ul>
+      <li><b>Spatial cross-validation (primary).</b> ${esc(m.protocol.spatial)}. Nearby water points share conditions and survey batches, so whole grid cells (${n('dataset.grid_cell_size_degrees', 0)} degree, about 110 km) are held out together. The model is always scored on places it never saw.</li>
+      <li><b>Leave-one-country-out (stress test).</b> ${esc(m.protocol.loco)}. This asks whether the model works in a country it has no data from, which is the situation of any new deployment.</li>
+      <li><b>Uncertainty.</b> ${esc(m.protocol.ci)}. Intervals are wide because there are few independent places.</li>
+      <li><b>Calibration.</b> ${esc(m.protocol.calibration)}. The map shows these calibrated, out-of-fold scores, so no labelled point is ever shown a score from a model that memorised its label.</li>
+      <li><b>Tuning.</b> ${esc(m.protocol.tuning)}. LightGBM settings: ${hpList}.</li>
+      <li><b>Shipping rule.</b> ${esc(sd.rule)}. LightGBM minus logistic pooled spatial AUC = ${n('shippingDecision.lightgbm_minus_logistic_pooled_spatial_auc')} (95% CI ${ci('shippingDecision.ci95_grouped_bootstrap')}), so ${esc(sd.shipped_model === 'lightgbm' ? 'LightGBM' : sd.shipped_model)} ships.</li>
+    </ul>
+
+    <h2>Model comparison</h2>
+    ${tw(`<table class="mt"><thead><tr><th>Model</th><th>Spatial CV ROC-AUC (95% CI)</th><th>Spatial CV PR-AUC (95% CI)</th><th>Spatial CV Brier (95% CI)</th><th>Leave-one-country-out pooled AUC (95% CI)</th><th>Leave-one-country-out mean per-country AUC</th></tr></thead><tbody>${modelRows}</tbody></table>`)}
+    <p class="small">ROC-AUC: chance of ranking a failed point above a working one (0.5 is chance, 1 is perfect). Brier: squared error of the probability (lower is better; always guessing the base rate scores about 0.25). Pooled leave-one-country-out AUC mixes countries with very different failure rates, so it can fall below 0.5; the mean per-country AUC is the fairer summary. Uncalibrated spatial AUC for reference: logistic ${n('models.logistic.spatial.auc_raw_uncalibrated')}, LightGBM ${n('models.lightgbm.spatial.auc_raw_uncalibrated')}; the calibrated figure is lower because each fold has its own calibration map, and it is the one reported because it is what the map shows.</p>
+
+    <h2>Calibration</h2>
+    <div class="calwrap">${svg}<div class="tw">${'<table class="mt"><thead><tr><th>Score band</th><th class="num">Points</th><th class="num">Mean predicted</th><th class="num">Observed non-functional</th></tr></thead><tbody>' + binRows + '</tbody></table>'}</div></div>
+    <p class="small">Expected calibration error (10 bins): ${n('calibration.' + sm + '.ece')}. Dashed line is perfect calibration; circle area shows how many points fall in each band. Points above the line are riskier than the model says. Calibration is imperfect, and the lowest-score bands are noticeably wrong, so treat a low score as no reassurance.</p>
+
+    <h2>Per-country breakdown (${esc(sm === 'lightgbm' ? 'LightGBM' : sm)})</h2>
+    ${tw(`<table class="mt"><thead><tr><th>Country</th><th class="num">Points</th><th class="num">Non-functional</th><th class="num">Mean predicted risk</th><th class="num">Spatial CV AUC</th><th class="num">Leave-one-country-out AUC</th></tr></thead><tbody>${pcRows}</tbody></table>`)}
+    <p class="small">n/a means the country has only one outcome class, or fewer than ${n('protocol.per_country_auc_min_minority_class', 0)} points of the minority class, so no AUC can be computed. Within-country skill is mixed, from strong to below chance; part of the pooled figure comes from differences in base rate between countries.</p>
+
+    <h2>What drives the score</h2>
+    ${tw(`<table class="mt"><thead><tr><th>Attribute</th><th class="num">Permutation importance (AUC drop)</th><th></th><th class="num">Mean absolute contribution (log-odds)</th></tr></thead><tbody>${impRows}</tbody></table>`)}
+    <p class="small">Permutation importance is the drop in held-out AUC when one attribute is shuffled. Contributions are exact tree SHAP values, the same ones shown as the top factors in each point's panel. These describe what the model uses, not what causes failures. The payment field holds survey-specific wording, so it may partly stand in for who ran the survey.</p>
+
+    <h2>Shortcut ablation and random-split contrast</h2>
+    ${tw(`<table class="mt"><thead><tr><th>Experiment</th><th>Model</th><th>Features</th><th>Split</th><th>ROC-AUC (95% CI)</th></tr></thead><tbody>${ablRows}</tbody></table>`)}
+    <p>Adding country and publisher lifts spatial AUC from ${n('models.' + sm + '.spatial.auc')} to ${n('ablation.ABLATION_country_and_publisher_lightgbm_spatial.auc')} (+${shortcut.toFixed(2)}), and a random split of the same honest features gives ${n('ablation.CONTRAST_random_split_lightgbm_main_features.auc')} (+${leak.toFixed(2)}). Those figures are shortcuts and spatial leakage, not usable skill, and are shown only to explain why the shipped number is lower. They are never used on the map.</p>
+
+    <h2>Community votes in this demo <span class="demo-badge">Demo data (simulated)</span></h2>
+        <p>Baseline vote counts are <b>simulated</b>: seeded random counts that loosely agree with each point's survey status (for city points, they lean towards working in high-income countries). They show how the voting layer behaves with many users. Real votes are added on top and are saved only in your own browser (local storage); nothing is sent to a server. These simulated counts are never used by any risk model.</p>
+        
+    <h2>Statistics</h2>
+        <ul>
+          <li><b>% functional</b> is the share of points whose consensus is working, among points with a known status. The 95% interval is a Wilson score interval.</li>
+          <li><b>People at affected points</b> sums the population served (from WPdx) at broken or unsafe points. City points have no population estimate and are not counted.</li>
+          <li><b>Population impact map:</b> circle area is proportional to the population served.</li>
+        </ul>
+        
+    <h2>Limitations</h2>
+    <ul>
+      <li><b>Modest skill, wide uncertainty.</b> ${esc(modestLine())}</li>
+      <li><b>Label noise.</b> Status comes from a single survey visit. Water points marked functional may be failing soon, and some marked non-functional may have been fixed since.</li>
+      <li><b>Staleness.</b> Survey dates range over many years, so both the recorded status and the risk estimate can be out of date.</li>
+      <li><b>Class balance.</b> ${n('dataset.failure_rate', 1, 100, '%')} of labelled points are non-functional in this sample, which is not the global rate. The sample is not representative of national totals.</li>
+      <li><b>Geographic and sampling bias.</b> Coverage is uneven across ${n('dataset.n_countries', 0)} countries. ${allBroken.length ? `Some country batches are almost entirely non-functional (${allBroken.map(c => `${esc(c.country)} ${(c.failure_rate * 100).toFixed(1)}%`).join(', ')}), which reflects how those surveys were collected and makes within-country ranking impossible there.` : ''} Part of the model's pooled skill comes from differences between countries rather than from differences between points.</li>
+      <li><b>City map points are not scored.</b> ${fmt(pts.filter(p => p.db === 'osm').length)} OpenStreetMap points have none of the survey attributes the model needs, so they show "Not scored: not enough recorded attributes". Scoring them would be out of distribution, and not being scored does not mean a point is fine.</li>
+      <li><b>Simulated votes are demo data.</b> Baseline community votes are generated, labelled <span class="demo-badge">Demo data (simulated)</span> wherever they appear, and are never used by the model.</li>
+      ${m.caveats.map(c => `<li>${esc(c)}</li>`).join('')}
+    </ul>
+
+    <h2>Ethics and responsible use</h2>
+    <ul>
+      <li><b>Decision support, not decision making.</b> A person who knows the place should make the call. Verify on site before acting on a score.</li>
+      <li><b>Do not deprioritise communities because of missing data.</b> A point that is unscored, or has a low estimated risk, may simply be poorly recorded. Missing attributes must never be a reason to withhold repairs or service.</li>
+      <li><b>No personal data.</b> The data describe water points, not people. Votes and points you add stay in your own browser; nothing is sent to a server.</li>
+      <li><b>Equity.</b> The model was trained on places that were surveyed, which are not a fair sample of every community. Check results against local knowledge, especially in countries with little training data.</li>
+    </ul>
+    <h2>Basemaps</h2>
+        <p>The map is a flat satellite map rendered with MapLibre GL. Satellite imagery © Esri and its data partners (Maxar, Earthstar Geographics). Place names, roads and borders are drawn from OpenStreetMap data (OpenFreeMap, OpenMapTiles) in Noto Sans, in English where an English name exists. Imagery is drawn from zoom 16, which covers the whole world, with sharper zoom 17 to 19 imagery layered on top wherever it exists. The street map is drawn entirely from the same OpenStreetMap vector data (land, water, parks, buildings, roads and labels). All place names are shown in English: country names are standardised, and local-script names from OpenStreetMap fall back to the English city name or water source type.</p>`;
+}
+
+function renderTab(){ if (tab === 'analytics') renderAnalytics(); else if (tab === 'priority') renderPriority(); else if (tab === 'methods') renderMethods(); }
 
 function update(fit){
   closePopup();
