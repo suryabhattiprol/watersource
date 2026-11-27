@@ -873,10 +873,13 @@ function wiRead(form){
   const g = n => form.elements[n].value;
   return {year:g('year') === '' ? null : parseInt(g('year'), 10), tech:g('tech'), management:g('management'), served:g('served') === '' ? null : parseFloat(g('served')), source:form.dataset.source};
 }
+const lgt = x => { x = Math.min(Math.max(x, 1e-6), 1 - 1e-6); return Math.log(x / (1 - x)); };
 const wiOut = (p, v) => {
-  const base = wiScore(p, wiDefaults(p)), now = wiScore(p, v), d = (now - base) * 100;
-  return `<div class="wiv"><b data-wi="pct">${pc(now)}</b> estimated failure risk with these values</div>`
-    + `<div class="wid">${Math.abs(d) < .5 ? 'Same as' : (d > 0 ? '+' : '') + d.toFixed(1) + ' points versus'} the re-score from the recorded values (${pc(base)}). This re-score only sees the fields above; attributes the app does not hold (payment arrangement, distances, local population and others) are set to typical training values, so it can differ from the map score of ${pc(p.risk)}.</div>`;
+  // change relative to this point's own displayed score: s0 = re-score of the recorded inputs, s1 = re-score of the edited inputs
+  const s0 = wiScore(p, wiDefaults(p)), s1 = wiScore(p, v);
+  const adj = s1 === s0 ? p.risk : 1 / (1 + Math.exp(-(lgt(p.risk) + lgt(s1) - lgt(s0)))), d = (adj - p.risk) * 100;
+  return `<div class="wiv"><b data-wi="pct">${pc(adj)}</b> adjusted risk, estimated change vs this point's score of ${pc(p.risk)}</div>`
+    + `<div class="wid"><b data-wi="delta">${Math.abs(d) < .05 ? 'No change' : (d > 0 ? '+' : '') + d.toFixed(1) + ' percentage points'}</b>. The model re-scores only the point's source type, install year, technology, management and people served; every other attribute is held at a typical value, and the difference between the two re-scores is applied to the displayed score. Model estimate, not a measurement.</div>`;
 };
 function whatIfHtml(p){
   if (!scorer) return '';
