@@ -1,5 +1,7 @@
 # WellWise
 
+Live app: https://wellwise-eosin.vercel.app
+
 WellWise is an open, browser-based map of drinking water points. It shows surveyed rural water points and mapped city water points on every inhabited continent, lets you filter by location and status, estimates how many people are affected by broken or unsafe points, and ranks which points to repair first. It supports UN Sustainable Development Goal 6, target 6.1: universal and equitable access to safe and affordable drinking water.
 
 It is a static site (one `index.html`, no build step). Open it with any static file server, for example:
