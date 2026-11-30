@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Cross-check every decimal number and percentage in docs/devpost.md against data/metrics.json
+"""Cross-check every decimal number and percentage in docs/arbiter-submission.md against data/metrics.json
 and the dataset counts. Exits nonzero on any number that cannot be traced."""
 import json, re, sys, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 m = json.load(open(R / 'data/metrics.json'))
-text = (R / 'docs/devpost.md').read_text()
+text = (R / 'docs/arbiter-submission.md').read_text()
 
 leaves = []
 def walk(x):
@@ -36,4 +36,4 @@ need = {'0.673', '0.559', '0.765', '0.518', '0.913', '0.926', '0.071', '0.086', 
 missing = [n for n in need if n not in text]
 if bad or missing:
     print('FAIL untraceable:', sorted(set(bad)), 'missing expected:', missing); sys.exit(1)
-print('OK: all numbers in devpost.md trace to metrics.json or dataset counts (survey %d, city %d)' % (survey, city))
+print('OK: all numbers in arbiter-submission.md trace to metrics.json or dataset counts (survey %d, city %d)' % (survey, city))

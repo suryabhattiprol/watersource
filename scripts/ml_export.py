@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WellWise Step 5: export scores, explanations and the browser model.
+"""Watersource Step 5: export scores, explanations and the browser model.
 
 Writes data/points.json and data/wpdx_cities.json (adds `risk`, `why`), data/model.json,
 data/metrics.json, js/scorer.js is hand written, tests/parity_fixture.json.
@@ -182,7 +182,7 @@ for f in FEATS:
                        "transform": "none", "note": "WPdx design capacity categories; any number is accepted by the scorer."})
 
 model = {
-    "format": "wellwise-model-v1",
+    "format": "watersource-model-v1",
     "trained": datetime.date.today().isoformat(),
     "type": "lightgbm" if kind == "lgbm" else "logistic",
     "features": FEATS,

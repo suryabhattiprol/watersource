@@ -83,7 +83,7 @@ def overpass(lat, lon, r):
     for attempt in range(6):
         url = MIRRORS[0] if attempt < 3 else MIRRORS[attempt % len(MIRRORS)]
         try:
-            req = urllib.request.Request(url, data=body, headers={"User-Agent": "WellWise-data-build/1.0"})
+            req = urllib.request.Request(url, data=body, headers={"User-Agent": "Watersource-data-build/1.0"})
             with urllib.request.urlopen(req, timeout=60) as resp:
                 return json.load(resp)["elements"]
         except Exception as e:

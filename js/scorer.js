@@ -1,5 +1,5 @@
-/* WellWise in-browser scorer. Reads data/model.json (see scripts/ml_export.py).
-   Browser: <script src="js/scorer.js"></script>, then WellWiseScorer.create(modelJson).score(featureObject)
+/* Watersource in-browser scorer. Reads data/model.json (see scripts/ml_export.py).
+   Browser: <script src="js/scorer.js"></script>, then WatersourceScorer.create(modelJson).score(featureObject)
    Node: const { create } = require('./js/scorer.js')
    Input: object keyed by model.features names; categorical values are strings (null = not recorded),
    numeric values are numbers (null = missing), after applying the transform listed in model.inputs.
@@ -154,5 +154,5 @@
 
   var api = { create: create };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  root.WellWiseScorer = api;
+  root.WatersourceScorer = api;
 })(typeof window !== 'undefined' ? window : globalThis);

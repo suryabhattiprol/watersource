@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "wellwise-static",
+      "name": "watersource-static",
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "5173"],
       "cwd": "/Users/suryabhattiprol/Developer/wellwise",

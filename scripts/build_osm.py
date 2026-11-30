@@ -138,7 +138,7 @@ def overpass(lat, lon):
     for attempt in range(8):
         url = MIRRORS[attempt % len(MIRRORS)]
         try:
-            req = urllib.request.Request(url, data=body, headers={"User-Agent": "WellWise-data-build/1.0"})
+            req = urllib.request.Request(url, data=body, headers={"User-Agent": "Watersource-data-build/1.0"})
             with urllib.request.urlopen(req, timeout=120) as r:
                 return json.load(r)["elements"]
         except Exception as e:
@@ -164,7 +164,7 @@ def nominatim(city, country, lat, lon):
                                     "extratags": 1, "addressdetails": 1})
         for attempt in range(3):
             try:
-                req = urllib.request.Request(f"{NOMINATIM}?{q}", headers={"User-Agent": "WellWise-data-build/1.0"})
+                req = urllib.request.Request(f"{NOMINATIM}?{q}", headers={"User-Agent": "Watersource-data-build/1.0"})
                 with urllib.request.urlopen(req, timeout=30) as r:
                     res = json.load(r)
                 break

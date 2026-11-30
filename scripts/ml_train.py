@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WellWise Step 4: spatially honest evaluation of water point failure models.
+"""Watersource Step 4: spatially honest evaluation of water point failure models.
 
 Single process. Reads ml/features.csv.gz, writes ml/metrics.json, ml/calibration.png,
 ml/oof_predictions.csv.gz. Every number in metrics.json is produced here.

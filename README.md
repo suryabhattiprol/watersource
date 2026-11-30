@@ -1,8 +1,8 @@
-# WellWise
+# Watersource
 
 Live app: https://wellwise-eosin.vercel.app
 
-WellWise is an open, browser-based map of drinking water points. It shows surveyed rural water points and mapped city water points on every inhabited continent, lets you filter by location and status, estimates how many people are affected by broken or unsafe points, and ranks which points to repair first. It supports UN Sustainable Development Goal 6, target 6.1: universal and equitable access to safe and affordable drinking water.
+Watersource is an open, browser-based map of drinking water points. It shows surveyed rural water points and mapped city water points on every inhabited continent, lets you filter by location and status, estimates how many people are affected by broken or unsafe points, and ranks which points to repair first. It supports UN Sustainable Development Goal 6, target 6.1: universal and equitable access to safe and affordable drinking water.
 
 It is a static site (one `index.html`, no build step). Open it with any static file server, for example:
 
@@ -23,7 +23,7 @@ then visit `http://localhost:5173`.
 
 ## Demo data (simulated)
 
-Community vote counts that appear in popups, the repair priority table and the consensus status are **simulated** baseline counts, generated from a seeded random number generator so that they loosely agree with each point's survey status. They exist only to show how the voting layer behaves with many users. They are always labeled "Demo data (simulated)" in the interface, and they are never used as an input to any risk model. Votes and points you add yourself are saved only in your own browser (local storage, keys `wellwise.votes.v1` and `wellwise.added.v1`); the app has no server and sends nothing anywhere.
+Community vote counts that appear in popups, the repair priority table and the consensus status are **simulated** baseline counts, generated from a seeded random number generator so that they loosely agree with each point's survey status. They exist only to show how the voting layer behaves with many users. They are always labeled "Demo data (simulated)" in the interface, and they are never used as an input to any risk model. Votes and points you add yourself are saved only in your own browser (local storage, keys `watersource.votes.v1` and `watersource.added.v1`); the app has no server and sends nothing anywhere.
 
 ## Data sources and licenses
 

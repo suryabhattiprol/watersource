@@ -46,7 +46,7 @@ def fetch(ids, i):
     url = API + "?" + urllib.parse.urlencode(q, safe="(),$")
     for a in range(5):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "wellwise-ml-enrich"})
+            req = urllib.request.Request(url, headers={"User-Agent": "watersource-ml-enrich"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = json.load(r)
             json.dump(data, open(cf, "w"))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared modelling code for WellWise: feature matrix builder, models, Platt calibration.
+"""Shared modelling code for Watersource: feature matrix builder, models, Platt calibration.
 
 Used by ml_train.py (evaluation) and ml_export.py (browser export), so the exported
 model is exactly the one that was evaluated.

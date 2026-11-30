@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WellWise: water point status and repair priority</title>
-<meta name="description" content="WellWise: an open map of drinking water points. Explore surveyed rural water points and mapped city water points on every continent, filter by location, see who is affected, and rank which broken points to repair first. Built for UN SDG 6.1.">
+<title>Watersource: water point status and repair priority</title>
+<meta name="description" content="Watersource: an open map of drinking water points. Explore surveyed rural water points and mapped city water points on every continent, filter by location, see who is affected, and rank which broken points to repair first. Built for UN SDG 6.1.">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <meta name="theme-color" content="#0b4a47">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -317,7 +317,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:
 <header>
   <div class="brand">
     <img src="logo.svg" alt="">
-    <div><div class="wordmark">Well<span>Wise</span></div><small class="sdg" title="UN Sustainable Development Goal 6, target 6.1: by 2030, achieve universal and equitable access to safe and affordable drinking water for all"><span class="hide-sm">UN SDG 6: Clean Water and Sanitation · Target 6.1, safe drinking water for all</span><span class="show-sm">UN SDG 6 · Target 6.1</span></small></div>
+    <div><div class="wordmark">Water<span>source</span></div><small class="sdg" title="UN Sustainable Development Goal 6, target 6.1: by 2030, achieve universal and equitable access to safe and affordable drinking water for all"><span class="hide-sm">UN SDG 6: Clean Water and Sanitation · Target 6.1, safe drinking water for all</span><span class="show-sm">UN SDG 6 · Target 6.1</span></small></div>
   </div>
   <span class="src hide-sm" id="srcBadge">loading data…</span>
   <div class="spacer"></div>
@@ -459,7 +459,7 @@ const VOTE_KEYS = ['working','broken','unsafe'];
 const DB = {wpdx:{label:'Survey', long:'Rural survey (WPdx+)', pre:'WPDX'}, osm:{label:'City map', long:'City map (OpenStreetMap)', pre:'OSM'}, user:{label:'Community', long:'Community report', pre:'USER'}};
 const CONT_BY_ISO = {BGD:'Asia', IND:'Asia', HTI:'North America', GTM:'North America'};
 const SOURCES = ['Borehole/Tubewell','Protected Shallow Well','Protected Spring','Piped Water','Public tap','Drinking fountain','Rainwater Harvesting','Other'];
-const LS_VOTES = 'wellwise.votes.v1', LS_ADDED = 'wellwise.added.v1';
+const LS_VOTES = 'watersource.votes.v1', LS_ADDED = 'watersource.added.v1';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -814,7 +814,7 @@ function wilson(k, n){
 }
 
 // ---------- failure risk (model estimate) ----------
-const scorer = (MODEL && window.WellWiseScorer) ? WellWiseScorer.create(MODEL) : null;
+const scorer = (MODEL && window.WatersourceScorer) ? WatersourceScorer.create(MODEL) : null;
 const CAL = MET?.calibration?.[MET.shippedModel]?.bins || [];
 const pc = x => Math.round(x * 100) + '%';
 const f2 = x => Number(x).toFixed(2);
@@ -1128,11 +1128,11 @@ function renderMethods(){
       <p>${esc(m.headline)}</p>
       <p>Plain version: the shipped model separates failed from working water points only modestly (pooled spatial AUC ${n('models.' + sm + '.spatial.auc')}, 95% CI ${ci('models.' + sm + '.spatial.auc_ci95')}; 0.500 is a coin flip, and the interval is wide). It does <b>not</b> transfer well to new countries: under leave-one-country-out the mean per-country AUC is ${n('models.' + sm + '.loco.macro_mean_per_country_auc')}, near chance. Use it to decide where to look first, then verify on site. Do not use it alone to decide who gets or loses service.</p></div>
 
-    <p>Around 2 billion people still lack safely managed drinking water (WHO/UNICEF JMP, 2023). Many communities have a well or tap, but water points break down and can stay broken for months because the people who could fix them do not know which ones are down. WellWise combines open survey and map data with quick reports from the people who use each water point, plus a small risk model that flags which surveyed points look more likely to be non-functional, so repair crews and local governments can decide where to look first. It supports <b>SDG 6, target 6.1</b>: universal and equitable access to safe and affordable drinking water.</p>
+    <p>Around 2 billion people still lack safely managed drinking water (WHO/UNICEF JMP, 2023). Many communities have a well or tap, but water points break down and can stay broken for months because the people who could fix them do not know which ones are down. Watersource combines open survey and map data with quick reports from the people who use each water point, plus a small risk model that flags which surveyed points look more likely to be non-functional, so repair crews and local governments can decide where to look first. It supports <b>SDG 6, target 6.1</b>: universal and equitable access to safe and affordable drinking water.</p>
 
     <h2>Data sources</h2>
         <ul>
-          <li><b>Surveyed rural water points (WPdx+).</b> The Water Point Data Exchange is the largest open dataset of rural water points (CC BY 4.0). WellWise uses a seeded sample of about 460 points per country across ${ds.n_countries} countries, drawn from pages at random offsets across each country's records so no single survey batch dominates, plus extra points whose survey recorded a water quality problem. Each country's sampled functional rate was checked against its full WPdx rate. A second WPdx sample adds up to 40 points within 25 km of each of about 40 cities in these countries (for example Lagos, Kampala, Freetown, Port-au-Prince), spread across a grid.</li>
+          <li><b>Surveyed rural water points (WPdx+).</b> The Water Point Data Exchange is the largest open dataset of rural water points (CC BY 4.0). Watersource uses a seeded sample of about 460 points per country across ${ds.n_countries} countries, drawn from pages at random offsets across each country's records so no single survey batch dominates, plus extra points whose survey recorded a water quality problem. Each country's sampled functional rate was checked against its full WPdx rate. A second WPdx sample adds up to 40 points within 25 km of each of about 40 cities in these countries (for example Lagos, Kampala, Freetown, Port-au-Prince), spread across a grid.</li>
           <li><b>Population centres worldwide (OpenStreetMap + GeoNames).</b> Every city with at least 500,000 people (about 1,200 cities), plus the largest city of every other country, from GeoNames (CC BY 4.0). Each city gets a number of water points that grows with the square root of its population (8 to 70), drawn from drinking fountains, public taps, water points and wells mapped in OpenStreetMap within a radius that grows with city size, and spread across a grid so that one neighbourhood does not dominate. This puts most points where most people live while still covering every country.</li>
           <li><b>Additional city water points (OpenStreetMap).</b> Drinking fountains, public taps, water points and wells mapped in OpenStreetMap inside cities on every inhabited continent (ODbL), found with OpenStreetMap's Nominatim search. Cities in countries with low access to safely managed water get about 30 points each; major cities in high-income countries get a smaller number. Points are spread across a grid so one neighbourhood does not dominate.</li>
           <li><b>Community reports.</b> Points and votes added by users. In this demo they are saved in the browser that made them.</li>
@@ -1259,7 +1259,7 @@ $('#addDlg').addEventListener('close', async () => {
   const p = {db:'user', id: newId, name: f.get('name').trim(), lat: pending.lat, lng: pending.lng, cat: f.get('status'),
     survey:'Not surveyed (community report)', country: close ? near.country : 'Other', iso:'', continent: close ? near.continent : 'Other',
     adm1: close ? near.adm1 : 'Unknown', adm2: close ? near.adm2 : 'Unknown', source: f.get('source'), tech:'Unknown', installed:null,
-    reported:new Date().toISOString().slice(0,10), served: Math.max(0, Number(f.get('served')) || 0), org:'WellWise user'};
+    reported:new Date().toISOString().slice(0,10), served: Math.max(0, Number(f.get('served')) || 0), org:'Watersource user'};
   p.key = 'user:' + p.id; p.sim = simVotes(p); myVotes[p.key] = p.cat; p.cons = consensus(p);
   pts.push(p); byKey.set(p.key, p);
   { const added = lsGet(LS_ADDED, []); const {sim, cons, ...save} = p; added.push(save); lsSet(LS_ADDED, added); lsSet(LS_VOTES, myVotes); }
@@ -1298,7 +1298,7 @@ function showNearest(lat, lng, fromLabel, excludeKey){
       : `About ${walkMin(d0 * 2)} min round trip on foot: beyond the 30-minute round trip that SDG 6.1 counts as basic access.`}</div>
     ${best.map((b, i) => `<button class="nr" data-key="${esc(b.q.key)}"><span class="rank">${i + 1}</span>
       <span class="t">${esc(title(b.q))}<small>${esc(place(b.q))}</small></span><b>${fmtKm(b.d)}<small>${walkMin(b.d)} min walk</small></b></button>`).join('')}
-    <div class="note">Straight-line distance to working points in WellWise's data (a sample, not every water point). Walking time assumes 4.5 km/h.</div>`;
+    <div class="note">Straight-line distance to working points in Watersource's data (a sample, not every water point). Walking time assumes 4.5 km/h.</div>`;
   card.style.display = 'block';
   const src = map.getSource('near');
   if (src) src.setData({type:'FeatureCollection', features:[
@@ -1332,7 +1332,7 @@ function openQr(p){
   let svg = '';
   try { const qr = qrcode(0, 'M'); qr.addData(qrUrl); qr.make(); svg = qr.createSvgTag({cellSize:4, margin:2, scalable:true}); }
   catch(err) { svg = '<p>QR code could not be generated.</p>'; }
-  $('#sticker').innerHTML = `<div class="sb"><img src="logo.svg" alt=""><b>Well<span>Wise</span></b></div>
+  $('#sticker').innerHTML = `<div class="sb"><img src="logo.svg" alt=""><b>Water<span>source</span></b></div>
     <h3>Is this water point working?</h3>
     <p>Scan to report: working, broken or unsafe to drink</p>
     <div class="qr">${svg}</div>
@@ -1370,7 +1370,7 @@ $('#csvBtn').onclick = () => {
   const csv = rows.map(r => r.map(cell).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
-  a.download = `wellwise-${(F.country || F.cont || 'world').toLowerCase().replace(/\W+/g,'-')}.csv`; a.click();
+  a.download = `watersource-${(F.country || F.cont || 'world').toLowerCase().replace(/\W+/g,'-')}.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 let tt;
