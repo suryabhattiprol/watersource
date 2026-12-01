@@ -2,7 +2,7 @@
 
 **Tagline:** An open water-point map that flags which wells and pumps are most likely to be broken, and says plainly how much to trust that.
 
-Live app: https://wellwise-eosin.vercel.app
+Live app: https://watersource-ecru.vercel.app
 Code: https://github.com/suryabhattiprol/watersource
 
 ## What it does
@@ -53,7 +53,7 @@ This is not a validated predictor of water point failure and not a tool for deci
 
 ## Links
 
-- Live app: https://wellwise-eosin.vercel.app
+- Live app: https://watersource-ecru.vercel.app
 - Repository: https://github.com/suryabhattiprol/watersource
 
 ## Screenshots
