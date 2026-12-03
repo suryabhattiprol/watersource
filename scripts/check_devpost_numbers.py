@@ -5,6 +5,7 @@ import json, re, sys, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 m = json.load(open(R / 'data/metrics.json'))
 text = (R / 'docs/arbiter-submission.md').read_text()
+vo = (R / 'docs/voiceover-script.md').read_text()
 
 leaves = []
 def walk(x):
@@ -25,7 +26,7 @@ survey = len({r[0] for r in p} | {r[0] for r in w})
 city = len({r['id'] for r in json.load(open(R / 'data/osm_points.json'))['raw']} | {r['id'] for r in json.load(open(R / 'data/osm_global.json'))['raw']})
 counts = {survey, city, survey + city, m['dataset']['n_rows'], m['dataset']['n_countries'], m['dataset']['n_grid_cells'], len(m['dataset']['features'])}
 
-body = re.sub(r'(?:SDG|target) 6\.1', '', re.sub(r'https?://\S+', '', text))
+body = re.sub(r'(?:SDG|target) 6\.1', '', re.sub(r'https?://\S+', '', text + '\n' + vo))
 bad = []
 for tok in re.findall(r'\d[\d,]*\.\d+%?|\d[\d,]*%', body):
     num = float(tok.replace(',', '').rstrip('%'))
