@@ -45,10 +45,6 @@ The files in `data/` are compact samples derived from these sources by the scrip
 - **AI coding assistant.** Claude Code (Anthropic's coding agent, using Claude models) assisted in building this project. It helped write and debug code, scripts and documentation for the WPdx data enrichment, the leakage audit, model training and evaluation, the browser scorer, the map risk layer, the repair priority list, the What-if form and the Methodology page, and helped with deployment. The goals, constraints and decisions came from the author, who reviewed the results.
 - **Not AI-generated.** The water point data comes from WPdx+ and OpenStreetMap (see the data table above).
 
-## Previously built work and what is new
-
-Watersource builds on the author's earlier SDG 6 water map prototype (the status map, population impact view, analytics, per-point QR stickers, and the 23,014-point data samples with simulated demo votes), which existed before this work and was built for a different hackathon. New in Watersource: the leakage audit and WPdx feature enrichment, the spatially validated LightGBM failure-risk model with calibration and honest metrics, the browser scorer with parity tests, the Failure risk map layer, the Repair priority ranking, the point-level explanations and What-if form, the Methodology and Limitations page, and the rebrand.
-
 ## Reproducing the model
 
 ```
